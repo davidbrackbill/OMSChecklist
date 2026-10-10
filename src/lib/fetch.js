@@ -1,82 +1,98 @@
 
+const HUB_DATA_URL = 'https://raw.githubusercontent.com/omshub/data/main/static';
+const CENTRAL_URL = 'https://www.omscentral.com';
+const CENTRAL_COURSES_KEY = '"courses":';
+const NEXT_UNDEFINED = '$undefined'; // how Next.js flight data serializes undefined
+const FETCH_HEADERS = { 'User-Agent': 'OMSChecklist data refresh (https://omschecklist.vercel.app)' };
+
+async function fetchOk(url) {
+  const res = await fetch(url, { headers: FETCH_HEADERS });
+  if (!res.ok)
+    throw new Error(`Failed to fetch ${url}: ${res.status} ${res.statusText}`);
+  return res;
+}
+
+/** Published by OMSHub at github.com/omshub/data (the site itself is behind a bot challenge). */
 export async function getHub() {
-  const url = 'https://www.omshub.org';
-  const selector = '#__NEXT_DATA__';
+  const [stats, courses] = await Promise.all([
+    fetchOk(`${HUB_DATA_URL}/course-stats.json`).then(r => r.json()),
+    fetchOk(`${HUB_DATA_URL}/courses.json`).then(r => r.json()),
+  ]);
 
-  const res = await fetch(url);
-  if (!res.ok)
-    throw new Error(`Failed to fetch: ${res.status} ${res.statusText}`);
+  if (!stats || !courses || typeof stats !== 'object' || typeof courses !== 'object')
+    throw new Error('Unexpected OMSHub data shape');
 
-  // Use jsdom for Node.js compatibility
-  const { JSDOM } = await import('jsdom');
-  const dom = new JSDOM(await res.text());
-  const data = JSON.parse(
-    dom.window.document.querySelector(selector)
-      ?.textContent)
-    ?.props
-    ?.pageProps
-    ?.allCourseData;
-
-  if (!data)
-    throw new Error(`Failed to parse data...allCourseData from ${selector}`);
-
-  return data;
+  return { stats, courses };
 }
 
+/** Returns the JSON array that follows `key`, found by bracket matching (string-aware). */
+function extractArray(text, key) {
+  const idx = text.indexOf(`${key}[`);
+  if (idx < 0) return null;
+  const start = idx + key.length;
+  let depth = 0, inStr = false, esc = false;
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i];
+    if (inStr) {
+      if (esc) esc = false;
+      else if (ch === '\\') esc = true;
+      else if (ch === '"') inStr = false;
+      continue;
+    }
+    if (ch === '"') inStr = true;
+    else if (ch === '[') depth++;
+    else if (ch === ']' && --depth === 0) return JSON.parse(text.slice(start, i + 1), (_, value) => value === NEXT_UNDEFINED ? undefined : value);
+  }
+  return null;
+}
+
+/** OMSCentral is a Next.js app: course data is embedded in self.__next_f.push([1, "..."]) chunks. */
 export async function getCentral() {
-  const url = "https://www.omscentral.com";
-  const selector = 'body > script:last-of-type';
-  const regex_idx = 1;
-  const data_idx = 3;
+  const html = await fetchOk(CENTRAL_URL).then(r => r.text());
 
-  const res = await fetch(url);
-  if (!res.ok)
-    throw new Error(`Failed to fetch: ${res.status} ${res.statusText}`);
+  const payload = [...html.matchAll(/self\.__next_f\.push\((\[.*?\])\)<\/script>/gs)]
+    .map(m => { try { return JSON.parse(m[1]); } catch { return null; } })
+    .filter(chunk => chunk?.[0] === 1)
+    .map(chunk => chunk[1])
+    .join('');
 
-  // Use jsdom for Node.js compatibility
-  const { JSDOM } = await import('jsdom');
-  const dom = new JSDOM(await res.text());
-  const sanitized = dom.window.document.querySelector(selector)
-    ?.textContent
-    .match(/__next_f\.push\(\[(.*?)\]\);?/s)[regex_idx]
-    .replace(/^1,\s*"5:\s*/, '')
-    .replace(/"$/, '')
-    .replace(/\\"/g, '"')
-    .replace(/\\\\/g, '\\')
-    .slice(0, -2)
-  const data = JSON.parse(sanitized)[data_idx]?.courses
-
+  const data = extractArray(payload, CENTRAL_COURSES_KEY);
   if (!Array.isArray(data))
-    throw new Error(`Failed to parse data.courses from ${selector}`);
+    throw new Error('Failed to find the courses array in the OMSCentral payload');
 
   return data;
 }
 
-export function parseHub(hubData) {
-  return Object.entries(hubData).map(([id, data]) => ({
-    id,
-    name: data.name,
-    aliases: data.aliases || [],
-    description: null,
-    codes: [id],
-    numReviews: data.numReviews,
-    rating: data.avgOverall,
-    difficulty: data.avgDifficulty,
-    workload: data.avgWorkload
-  }));
+export function parseHub({ stats, courses }) {
+  return Object.entries(stats).map(([id, stat]) => {
+    const course = courses[id] || {};
+    return {
+      id,
+      name: course.name || id,
+      aliases: course.aliases || [],
+      description: null,
+      codes: [id],
+      isDeprecated: course.isDeprecated ?? false,
+      numReviews: stat.numReviews,
+      rating: stat.avgOverall,
+      difficulty: stat.avgDifficulty,
+      workload: stat.avgWorkload
+    };
+  });
 }
 
 export function parseCentral(centralData) {
   return centralData.map(course => ({
-    id: course.codes[0],
+    id: course.codes[0].trim(),
     name: course.name,
     aliases: course.tags || [],
     description: course.description,
-    codes: course.codes || [],
+    codes: (course.codes || []).map(code => code.trim()),
     numReviews: course.reviewCount,
     rating: course.rating,
     difficulty: course.difficulty,
     workload: course.workload,
+    isDeprecated: course.isDeprecated ?? false,
   }));
 }
 
@@ -103,7 +119,8 @@ export function mergeCourses(hubData, centralData) {
 
 
   centralData.forEach(centralCourse => {
-    const existing = courses.get(centralCourse.id);
+    const existingId = [centralCourse.id, ...centralCourse.codes].find(code => courses.has(code));
+    const existing = courses.get(existingId);
     if (!existing) {
       courses.set(centralCourse.id, centralCourse);
       return;
@@ -150,6 +167,7 @@ export function mergeCourses(hubData, centralData) {
       workload,
     };
 
+    courses.delete(existingId);
     courses.set(centralCourse.id, merged);
   });
 
