@@ -1,19 +1,4 @@
 {
-  "COMP-1006P-AU4": {
-    "id": "COMP-1006P-AU4",
-    "name": "Seminar: Collaborative Team Skills for Software Development",
-    "aliases": [
-      "CTS4SD"
-    ],
-    "description": "$14",
-    "codes": [
-      "COMP-1006P-AU4"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
   "CS-6035": {
     "id": "CS-6035",
     "name": "Introduction to Information Security",
@@ -218,19 +203,6 @@
     "difficulty": 4.284285714285715,
     "workload": 28.124489795918365
   },
-  "CS-6266": {
-    "id": "CS-6266",
-    "name": "Information Security Practicum",
-    "aliases": [],
-    "description": null,
-    "codes": [
-      "CS-6266"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
   "CS-6290": {
     "id": "CS-6290",
     "name": "High-Performance Computer Architecture",
@@ -403,21 +375,6 @@
     "difficulty": 2.7984000000000004,
     "workload": 14.330669158878504
   },
-  "CS-6465": {
-    "id": "CS-6465",
-    "name": "Computational Journalism",
-    "aliases": [
-      "CJ"
-    ],
-    "description": "Technology is rapidly affecting how news information is gathered, reported, visualized, aggregated, summarized, distributed, and consumed. This class studies the computational technologies that impact journalism.",
-    "codes": [
-      "CS-6465"
-    ],
-    "numReviews": 2,
-    "rating": 4,
-    "difficulty": 3,
-    "workload": 15
-  },
   "CS-6475": {
     "id": "CS-6475",
     "name": "Computational Photography",
@@ -525,34 +482,6 @@
     "rating": 3.0434782608695654,
     "difficulty": 3.0434782608695654,
     "workload": 13.434782608695652
-  },
-  "CS-6726": {
-    "id": "CS-6726",
-    "name": "Privacy, Technology, Policy, and Law",
-    "aliases": [],
-    "description": null,
-    "codes": [
-      "CS-6726"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-6727": {
-    "id": "CS-6727",
-    "name": "Cyber Security Practicum",
-    "aliases": [],
-    "description": "Capstone independent study project placing each student in a commercial, academic or government setting where he or she identifies a major cyber security problem, and explores and evaluates a solution that addresses it with realistic assumptions about the organizational context. The chose problem must be approved by course instructor.",
-    "codes": [
-      "CS-6727",
-      "ECE-6727",
-      "PUBP-6727"
-    ],
-    "numReviews": 1,
-    "rating": 1,
-    "difficulty": 4,
-    "workload": 15
   },
   "CS-6747": {
     "id": "CS-6747",
@@ -662,21 +591,6 @@
     "rating": 4,
     "difficulty": 4,
     "workload": 15
-  },
-  "CS-7450": {
-    "id": "CS-7450",
-    "name": "Information Visualization",
-    "aliases": [
-      "IV"
-    ],
-    "description": null,
-    "codes": [
-      "CS-7450"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
   },
   "CS-7470": {
     "id": "CS-7470",
@@ -846,566 +760,6 @@
     "difficulty": 2.9690625,
     "workload": 10.54703125
   },
-  "CS-8001": {
-    "id": "CS-8001",
-    "name": "Seminar: The Impact of Computing at Scale with Design, Operation, and Societal Impacts of Data Centers",
-    "aliases": [
-      "DMA4WB",
-      "UAC&BWAI",
-      "PAIEI&RWI",
-      "DLGAIE",
-      "I2LLMISS",
-      "TICSDOSIDC"
-    ],
-    "description": "This seminar explores how modern data centers are designed, operated and embedded in broader societal and environmental systems. Students gain a systems-level view of hyperscale architectures, including heterogeneous node composition, scale-out and GPU networking, and advanced cooling technologies. Weekly discussions draw on case studies and recent research to examine energy and water demand, performance metrics and benchmarks, and the interplay between data centers and the energy grid. Designed for students with basic computer architecture knowledge, this course emphasizes systems thinking and critical reflection on the tradeoffs and value of computing at scale.",
-    "codes": [
-      "CS-8001",
-      "COMP-1017P-AU4"
-    ],
-    "numReviews": 0,
-    "rating": 0,
-    "difficulty": 0,
-    "workload": 0
-  },
-  "CS-8001-OAA": {
-    "id": "CS-8001-OAA",
-    "name": "Seminar: Agentic AI Essentials",
-    "aliases": [
-      "AAE"
-    ],
-    "description": "$18",
-    "codes": [
-      "CS-8001-OAA"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-OAI": {
-    "id": "CS-8001-OAI",
-    "name": "Seminar: AI Reading Group",
-    "aliases": [
-      "AIRG"
-    ],
-    "description": "In this semi-synchronous seminar led by David Joyner, students read and discuss books and papers about artificial intelligence. The main intent of the seminar is to use these readings as jumping-off points for synchronous and asynchronous discussions.",
-    "codes": [
-      "CS-8001-OAI"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-OAS": {
-    "id": "CS-8001-OAS",
-    "name": "Seminar: AI for Science",
-    "aliases": [
-      "AI4S"
-    ],
-    "description": "This seminar offers a comprehensive exploration of how artificial intelligence (AI) is transforming scientific and engineering domains—from physics and chemistry to biology, environmental science, urban systems, GIS, and mechanical engineering. Each week centers on a specific application area, examining core AI techniques (such as machine learning, deep learning, reinforcement learning, and physics-informed modeling), essential programming tools (Python, MATLAB, Julia, PyTorch, TensorFlow), and real-world case studies.\n\nParticipants will learn how to apply AI for data analysis, simulation, automated experimentation, and advanced design—developing both a strong foundation in AI methods and insight into cutting-edge innovations. Through a mix of lectures, discussions, and hands-on demos, the seminar equips OMSCS students and research-driven professionals with the skills to harness AI in scientific discovery, product development, environmental solutions, and beyond.",
-    "codes": [
-      "CS-8001-OAS"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-OCH": {
-    "id": "CS-8001-OCH",
-    "name": "Seminar: Building Applications with ChatGPT",
-    "aliases": [
-      "BAWC"
-    ],
-    "description": "This seminar provides a comprehensive understanding of building applications with ChatGPT. From exploring the fundamentals to deploying production-grade virtual assistants, the seminar covers various aspects of integrating ChatGPT into real-world applications. The assignments in each module allow students to apply the knowledge gained and develop practical skills in building chat-based customer support systems, content recommendation chatbots, and deploying virtual assistants.",
-    "codes": [
-      "CS-8001-OCH"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-OCS": {
-    "id": "CS-8001-OCS",
-    "name": "Seminar: Computing in Python",
-    "aliases": [],
-    "description": null,
-    "codes": [
-      "CS-8001-OCS"
-    ],
-    "numReviews": 1,
-    "rating": 5,
-    "difficulty": 1,
-    "workload": 5
-  },
-  "CS-8001-ODA": {
-    "id": "CS-8001-ODA",
-    "name": "Seminar: Data Structures & Algorithms",
-    "aliases": [
-      "DSA"
-    ],
-    "description": "This seminar mirrors the undergraduate CS1332 class, Data Structures & Algorithms. Covering the same content as the CS1332 professional certificate on edX, the seminar begins by covering intermediate to advanced concepts in data structures, including linked lists, stacks, queues, binary trees, heaps, and hashmaps. It then continues into intermediate to advanced concepts in algorithms, including divide and conquer algorithms, pattern matching, Dijkstra's minimum spanning tree, and dynamic programming. The seminar assumes prior CS knowledge and is useful as a preparation course for future studies in algorithms.",
-    "codes": [
-      "CS-8001-ODA"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-ODL": {
-    "id": "CS-8001-ODL",
-    "name": "Seminar: NVIDIA-Certified Fundamentals of Deep Learning Workshop",
-    "aliases": [
-      "NVDIACFoDLW"
-    ],
-    "description": "This seminar offers a hands-on, intuitive approach to Deep Learning, with minimal emphasis on mathematics, making it accessible to students of diverse backgrounds. Led by an Nvidia-certified instructor, this course covers the fundamentals of artificial intelligence (AI), machine learning (ML), and deep learning (DL). Students will gain practical experience with multi-layer perceptrons (MLPs), deep learning hardware, and various terminologies and techniques, including CNNs, transformers, and generative AI. Participants who successfully complete the final project will receive a free NVIDIA certificate of competence (which typically costs $500). The seminar will consist of three synchronous sessions for lectures and Q&A, as well as asynchronous discussions through a dedicated forum, where students can delve deeper into topics between sessions.",
-    "codes": [
-      "CS-8001-ODL"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-ODM": {
-    "id": "CS-8001-ODM",
-    "name": "Seminar: Machine Learning & Data Science Tooling",
-    "aliases": [
-      "ML&DST"
-    ],
-    "description": "Led by instructional associate Robert Bates, this seminar introduced students to common tools used by ML and DA practitioners, such as SciPy, Matplotlib, PyTorch, and more.",
-    "codes": [
-      "CS-8001-ODM"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-OED": {
-    "id": "CS-8001-OED",
-    "name": "Seminar: CS Educators",
-    "aliases": [
-      "CSES"
-    ],
-    "description": "It seems like every few weeks we read another article about the shortage of computer science graduates and how that is having negative effects on the tech industry. The issue doesn't stem from a lack of interest in the field, but rather a dearth of computer science educators. Led by instructional associate and Oregon State University lecturer Eric Ianni, this seminar is designed to help prepare future computer science teachers for success or help update current educators' pedagogical tool chest. No matter your teaching experience, there is something in this seminar for you. We will start with general educator best practices and progress to computer science specific techniques. The seminar will cover all sorts of modalities of learning: in-person, online/remote, synchronous, and asynchronous. So if you ever had the itch to teach computer science this seminar is for you!",
-    "codes": [
-      "CS-8001-OED"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-OEN": {
-    "id": "CS-8001-OEN",
-    "name": "Seminar: Entrepreneurship",
-    "aliases": [
-      "ES"
-    ],
-    "description": "This seminar, led by Keith McGreggor and Ana Rusch, was for current and prospective entrepreneurs and start-up founders. Students reviewed the content used for Keith's on-campus Global Entrepreneurship class, discussed their ideas with classmates and the seminar's faculty, completed short assignments to structure their thoughts and share them with classmates, and joined synchronous meet-ups with others in the course.",
-    "codes": [
-      "CS-8001-OEN"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-OFL": {
-    "id": "CS-8001-OFL",
-    "name": "Seminar: Federated Learning and Machine Learning Operations",
-    "aliases": [
-      "FL&MLO"
-    ],
-    "description": "This seminar explores the principles of federated learning and its integration with Machine Learning Operations (MLOps). Students will learn about decentralized model training, privacy, security, and how MLOps frameworks enhance the deployment and management of federated learning models. The course includes discussions, hands-on projects, and case studies to provide a comprehensive understanding of these technologies.",
-    "codes": [
-      "CS-8001-OFL"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-OFT": {
-    "id": "CS-8001-OFT",
-    "name": "Seminar: Futurism Reading Group",
-    "aliases": [
-      "FRG"
-    ],
-    "description": "With recent advances in artificial intelligence, materials science, quantum computing, biotechnology, and more, the future promises to look very different. Futurism or futures studies is the discipline of exploring what the future will look like and how people will live and work with these upcoming advancements. Many books and papers have been written on this subject from well-known thinkers like Max Tegmark, Michio Kaku, and Mauro F. Guillén. In this synchronous seminar (a time will be selected based on a poll of enrollees) co-led by Eric Ianni and Ana Rusch, students will read through selected books and papers on the topic, then meet weekly to discuss what the future will look like based on those topics and how the work they are doing intersects with that future.",
-    "codes": [
-      "CS-8001-OFT"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-OGE": {
-    "id": "CS-8001-OGE",
-    "name": "Seminar: Global Entrepreneurship—Launch",
-    "aliases": [
-      "GEL"
-    ],
-    "description": "Building on the foundation of CS8803-O17: Global Entrepreneurship, this advanced seminar empowers students to transform their entrepreneurial concepts into viable startup ventures. Modeled after Georgia Tech's successful CREATE-X Launch program, students will evolve their ideas from concept to market-ready enterprises. Participants will refine their business models, develop minimum viable products, engage with potential customers, and prepare comprehensive go-to-market strategies. Throughout the semester, students will have access to expert guidance, peer feedback, and resources designed to address the unique challenges of launching a startup globally. By the course's conclusion, students will have developed not just a theoretical understanding of entrepreneurship, but a practical roadmap and the essential tools needed to launch their own sustainable, scalable ventures.",
-    "codes": [
-      "CS-8001-OGE"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-OGV": {
-    "id": "CS-8001-OGV",
-    "name": "Seminar: GVU Brown Bag",
-    "aliases": [
-      "GVUBB"
-    ],
-    "description": "The GVU Brown Bag is a weekly on-campus lecture series put on by the GVU (Graphics, Visualization, and Usability) Center where guest speakers are invited to Georgia Tech to give talks about their work. Some of the speakers included Jer Thorp from NYU, Krystina Madej from DePaul University, and Q. Vera Liao from the IBM TJ Watson Research Center—as well as Georgia Tech faculty such as Mark Braunstein, Beth Mynatt, and Noura Howell. Students watched and discussed the seminar synchronously among themselves. There was also an asynchronous forum to support having questions and discussion throughout the week.",
-    "codes": [
-      "CS-8001-OGV"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-OHD": {
-    "id": "CS-8001-OHD",
-    "name": "Seminar: HCI Design, Justice-Oriented Design, and Critical Computing",
-    "aliases": [
-      "HCIDJOD&CC"
-    ],
-    "description": "This course is to provide an understanding of recent approaches to research and major topics in design and human-computer interaction (HCI) research. It is an introductory course that presupposes no prior HCI knowledge and is useful as a preparation course for those interested in different approaches to crafting HCI research and major topics in the third wave of HCI and design-oriented approaches, focusing on the social-cultural context. Topics will include research through design, justice-oriented design, and critical computing. Each course will last one hour including a short lecture about the assigned reading and group discussion. In this synchronous seminar, led by Inha Cha, students will read through selected papers and articles on the topic, and then meet weekly to discuss those topics. Asynchronous participation will be conducted via Ed Discussion.",
-    "codes": [
-      "CS-8001-OHD"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-OIC": {
-    "id": "CS-8001-OIC",
-    "name": "Seminar: Introduction to C Programming",
-    "aliases": [
-      "I2CP"
-    ],
-    "description": "This seminar, intended for students used to high-level languages such as Ruby and Python, will teach C, the lingua franca for systems programming over the past forty years due to its elegance, efficiency, and low-level (close to the hardware) capabilities. We will tackle C's syntax, type system, and program layout, as well as arrays, pointers, and control structures, giving students the ability to translate familiar techniques into this lower-level language. In this project-based course, students will be guided through the implementation of an interpreter for a very basic Lisp, designed to give them a sense of what the computer, whether they use low-level languages or continue with high-level ones, is doing. We'll also cover file I/O, memory management, C's standard library, and the tools necessary to implement common data structures like hash tables and resizable arrays.",
-    "codes": [
-      "CS-8001-OIC"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-OLM": {
-    "id": "CS-8001-OLM",
-    "name": "Seminar: Large Language Model",
-    "aliases": [
-      "LLM"
-    ],
-    "description": "As Large Language Model (LLM) technologies continue to advance in complexity, their application domains are increasingly broad. This seminar delves into the realm of LLMs, focusing on how we can apply key concepts of Human-Computer Interaction (HCI) to LLM research. Students will read both foundational and cutting-edge papers and participate in weekly discussions to further explore the topics of AI. We will explore how these topics can be applied to advancements in both industry and research settings. Topics include user-centered design of LLMs, ethics, and accessibility of AI, as well as topics related to student interests. Classes will cover theoretical foundations, as well as provide a practical framework for students to develop a comprehensive research proposal. Students will have the opportunity to explore their own interests as part of a course-long investigation of a novel application of AI.",
-    "codes": [
-      "CS-8001-OLM"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-OLP": {
-    "id": "CS-8001-OLP",
-    "name": "Seminar: The Language of Proofs",
-    "aliases": [
-      "TLOPS"
-    ],
-    "description": "The language of proofs is designed to fulfill prerequisites to succeed in the Graduate Algorithms class of the OMSCS program. Students wanting to get introductory training in the formalism of proof writing will find this seminar useful. The seminar will meet every week, alternating between sections to cover the theory and review sections where the class will discuss the worksheets shared in the previous section. Students are strongly encouraged to work the exercises that will be provided (this is the way to learn the material). The class will have one simple assignment every two weeks to check your attendance. Students taking these quizzes should expect a satisfactory grade in the seminar.",
-    "codes": [
-      "CS-8001-OLP"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-OLS": {
-    "id": "CS-8001-OLS",
-    "name": "Seminar: Learning at Scale",
-    "aliases": [
-      "LAS"
-    ],
-    "description": "In this seminar, students read four books together: Failure to Disrupt by Justin Reich; Writers in the Secret Garden by Cecilia Aragon and Katie Davis; Peer Pedagogies on Digital Platforms by Michael Dezuanni; and The Distributed Classroom by David Joyner and Charles Isbell. Students discussed the readings asynchronously each week through discussion forums.",
-    "codes": [
-      "CS-8001-OLS"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-OMA": {
-    "id": "CS-8001-OMA",
-    "name": "Seminar: Multi-Agent Systems and Collaborative Intelligence",
-    "aliases": [
-      "MAS&CI"
-    ],
-    "description": "This advanced graduate seminar explores the theoretical foundations, computational frameworks, and emerging paradigms of multi-agent systems (MAS) and collaborative artificial intelligence. Students will critically examine how autonomous agents interact, negotiate, coordinate, and collectively solve complex problems across diverse domains.",
-    "codes": [
-      "CS-8001-OMA"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-OML": {
-    "id": "CS-8001-OML",
-    "name": "Seminar: Machine Learning for Sensor-Based Human Activity Recognition: A Research Perspective",
-    "aliases": [
-      "ML4SBHAR"
-    ],
-    "description": "$1a",
-    "codes": [
-      "CS-8001-OML"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-ONC": {
-    "id": "CS-8001-ONC",
-    "name": "Seminar: Online Communities",
-    "aliases": [
-      "OC"
-    ],
-    "description": "The seminar will cover identity and behavior in online communities. Online communities are spaces on the web where people find community and friendship around shared hobbies, life experiences, and more. We will first explore the nature of identity and self-expression in online spaces and discuss the history of online social platforms. We will look into the business models and incentive structures that lead platforms to be designed the way they are today. Finally, we will tie everything together with a discussion on how platforms shape online behavior (for both good and bad).",
-    "codes": [
-      "CS-8001-ONC"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-OOP": {
-    "id": "CS-8001-OOP",
-    "name": "Seminar: Object-Oriented Programming in Java",
-    "aliases": [
-      "OOP"
-    ],
-    "description": "This seminar mirrors the undergraduate version of CS1331: Object-Oriented Programming in Java. Covering the same content as the CS1331 professional certificate on edX, the seminar takes students through the basics of Java, then focuses on object-oriented programming practices in Java. The seminar assumes some prior CS knowledge, and is especially good for students who want to pick up Java as an additional language or who have limited prior OOP experience.",
-    "codes": [
-      "CS-8001-OOP"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-OPC": {
-    "id": "CS-8001-OPC",
-    "name": "Seminar: CS in Popular Culture",
-    "aliases": [
-      "CSIPC"
-    ],
-    "description": "For those of us still waiting for our flying car, looking to Science Fiction as a way to predict future technologies may seem a bit silly, but we shouldn't be so dismissive. From the days of Jules Vern, sci-fi authors have been imagining fantastical futures for humanity. Many of these \"predictions\" have been based on little more than a blind faith in humanity's potential, yet many of these predictions have come to pass. Just think, a multi-billion dollar suit between Apple and Samsung cited Star Trek in the legal proceedings! Come join us as we explore past \"predictions\" as well as stories about the world yet to arrive and connect them to current trends and ongoing research in AI and computing as a whole. In this synchronous seminar (a time will be selected based on a poll of enrollees) co-led by Eric Ianni and Ana Rusch, students will watch and read through selected movies, and short stories on the topic, as well as analyze music that deals with these concepts. We will meet bi-weekly via Teams.",
-    "codes": [
-      "CS-8001-OPC"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-OPH": {
-    "id": "CS-8001-OPH",
-    "name": "Seminar: PhD Applicants",
-    "aliases": [
-      "PHDA"
-    ],
-    "description": "In this seminar, led by Dr. Nick Lytle, students planning to apply for PhD programs in Fall 2024 will meet to review statements of purpose, discuss application processes, and discuss PhD prospects.",
-    "codes": [
-      "CS-8001-OPH"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-ORI": {
-    "id": "CS-8001-ORI",
-    "name": "Seminar: Robotics and Human-Robot Interaction",
-    "aliases": [
-      "HRI"
-    ],
-    "description": "In this seminar course, students will delve into recent papers and explore current cutting-edge research in robotics. Esteemed robotics professionals from Georgia Tech, other prestigious institutions, and leading industry players will contribute to the learning experience through several guest lectures each semester. Participants are expected to engage actively, participating in biweekly presentations delivered to the robotics community by top researchers from both academia and industry. They are designed for students eager to explore the latest technological advancements and their applications across various topics, including artificial intelligence, medical robotics, soft robotics, sensing, healthcare, and human-robot interactions.",
-    "codes": [
-      "CS-8001-ORI",
-      "COMP-1003P-AU4"
-    ],
-    "numReviews": 1,
-    "rating": 5,
-    "difficulty": 2,
-    "workload": 5
-  },
-  "CS-8001-ORS": {
-    "id": "CS-8001-ORS",
-    "name": "Seminar: PhD Research Brown Bag",
-    "aliases": [
-      "PHDRBB"
-    ],
-    "description": "In this seminar, several on-campus PhD students will present their work and hold a synchronous Q&A with students, either about their work or about PhD life as a whole. Hosted by Associate Director of Research, Nicholas Lytle, come hear talks by speakers like Idel Martinez (Computer Science Education), Niranjan Kumar Kannabiran (humanoid robotics), Sarah Matthew (Human-centered AI and technology adoption), and more! Learn about what state-of-the-art computing research is being done at Georgia Tech and get an opportunity to speak and learn from future leaders!",
-    "codes": [
-      "CS-8001-ORS"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-ORW": {
-    "id": "CS-8001-ORW",
-    "name": "Seminar: Writing Research Workshop",
-    "aliases": [
-      "WRW"
-    ],
-    "description": "This seminar is intended to provide a supportive space for students who are in the writing stage of a research project with the intention of submitting to a conference or journal. Topics of interest include the submission process, the peer review process, and making good use of feedback.",
-    "codes": [
-      "CS-8001-ORW"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-OSO": {
-    "id": "CS-8001-OSO",
-    "name": "Seminar: Computational Sociology",
-    "aliases": [
-      "CSS"
-    ],
-    "description": "$17",
-    "codes": [
-      "CS-8001-OSO"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-OST": {
-    "id": "CS-8001-OST",
-    "name": "Seminar: Social Media and Technology",
-    "aliases": [
-      "SM&T"
-    ],
-    "description": "How has the political landscape changed in the age of social media? Why is Congress trying to ban TikTok? In this seminar, we will explore the many intersections between politics and social media, through discussions of academic research and non-academic multimedia pieces. Discussion topics could include: regulation, elections, misinformation, polarization, digital activism, and more. We will focus mainly on the U.S. context, but we may explore other geographic regions based on student interest.",
-    "codes": [
-      "CS-8001-OST"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-OTM": {
-    "id": "CS-8001-OTM",
-    "name": "Seminar: TinyML and Edge AI for Vision",
-    "aliases": [
-      "TML&EAI4V"
-    ],
-    "description": "This graduate-level seminar explores the emerging field of TinyML and Edge AI, with a specific focus on computer vision applications deployed on resource-constrained devices. Over the semester, students will delve into the theory, tools, and practices required to build and deploy intelligent vision systems at the edge—where computing power, memory, and energy are limited.\n\nThrough a combination of curated readings, virtual discussions (every other week), and a series of four linearly related hands-on projects, students will gain a comprehensive understanding of how to design, optimize, and implement machine learning models that operate efficiently on microcontrollers, mobile hardware, and embedded systems. Topics include model quantization, hardware-aware neural architecture design, low-power computing, edge deployment strategies, and privacy-aware vision applications.\n\nThe course culminates in a final integrated project that synthesizes previous work into a complete, end-to-end TinyML vision solution.",
-    "codes": [
-      "CS-8001-OTM"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-OUI": {
-    "id": "CS-8001-OUI",
-    "name": "Seminar: Designing and Building User Interfaces",
-    "aliases": [
-      "D&BUI"
-    ],
-    "description": "In this course, we aim to provide students with both conceptual knowledge of user interfaces and practical experience in building user interfaces. We will understand the basic components of a user interface from both UI/UX and technical perspectives, and students will learn how to design a user-friendly interface through popular prototyping tools such as Figma. The course will cover the popular cross-platform app development tool Flutter. While some basic understanding of coding is preferred, resources will be provided to help students get up to speed. By the end of this course, students should be confident in designing and deploying user interfaces on their own.",
-    "codes": [
-      "CS-8001-OUI"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-OUS": {
-    "id": "CS-8001-OUS",
-    "name": "Seminar: Usable Security",
-    "aliases": [
-      "USS"
-    ],
-    "description": "$15",
-    "codes": [
-      "CS-8001-OUS"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-OUX": {
-    "id": "CS-8001-OUX",
-    "name": "Seminar: UX Design Principles with a Focus on Virtual Reality",
-    "aliases": [
-      "UXDPWFOVR"
-    ],
-    "description": "This interdisciplinary seminar offers an in-depth exploration of one of today’s most dynamic fields: user experience (UX) design, with a specific focus on virtual reality (VR). Students will explore UX theories through hands-on projects, equipping them for careers as UX designers in immersive VR environments. Throughout the semester, we will engage in class discussions, conduct benchmark studies, and analyze UX implementations across a range of VR platforms.",
-    "codes": [
-      "CS-8001-OUX"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-OWN": {
-    "id": "CS-8001-OWN",
-    "name": "Seminar: Women in Tech",
-    "aliases": [
-      "WIT"
-    ],
-    "description": "This synchronous seminar meets on Mondays at 7pm ET this semester via teleconference. Led by Dr. Ana Rusch, students in the seminar discuss the contributions of women in the fields of CS and IT, engage with cutting edge research on technology, and network with others in the field. Synchronous sessions feature discussions, guest speakers, and more.",
-    "codes": [
-      "CS-8001-OWN"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8001-OWS": {
-    "id": "CS-8001-OWS",
-    "name": "Seminar: Wearable Sensor-Based Analysis of Activities and Well-Being",
-    "aliases": [
-      "WSBAOA&WB"
-    ],
-    "description": "$16",
-    "codes": [
-      "CS-8001-OWS"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
   "CS-8803": {
     "id": "CS-8803",
     "name": "Computer Graphics in AI Era",
@@ -1421,45 +775,6 @@
     "difficulty": 2.6666666666666665,
     "workload": 13.666666666666666
   },
-  "CS-8803-O04": {
-    "id": "CS-8803-O04",
-    "name": "Embedded Software",
-    "aliases": [],
-    "description": null,
-    "codes": [
-      "CS-8803-O04"
-    ],
-    "numReviews": 10,
-    "rating": 3.7,
-    "difficulty": 3.5,
-    "workload": 16.5
-  },
-  "CS-8803-O05": {
-    "id": "CS-8803-O05",
-    "name": "Data Visualization for Health Informatics",
-    "aliases": [],
-    "description": null,
-    "codes": [
-      "CS-8803-O05"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CS-8803-O06": {
-    "id": "CS-8803-O06",
-    "name": "Biomedical Analytics",
-    "aliases": [],
-    "description": null,
-    "codes": [
-      "CS-8803-O06"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
   "CS-8803-O08": {
     "id": "CS-8803-O08",
     "name": "Special Topics: Compilers - Theory and Practice",
@@ -1472,38 +787,6 @@
     "rating": 4.15391304347826,
     "difficulty": 4.675217391304348,
     "workload": 28.74
-  },
-  "CS-8803-O12": {
-    "id": "CS-8803-O12",
-    "name": "Systems Issues in Cloud Computing",
-    "aliases": [
-      "SICC",
-      "SDCC"
-    ],
-    "description": null,
-    "codes": [
-      "CS-8803-O12"
-    ],
-    "numReviews": 12,
-    "rating": 4.67,
-    "difficulty": 4.42,
-    "workload": 28.75
-  },
-  "CS-8803-O13": {
-    "id": "CS-8803-O13",
-    "name": "Quantum Computing",
-    "aliases": [
-      "QC"
-    ],
-    "description": "The goal of this course is to provide students in CS and ECE with the fundamental background on quantum computing and equip them with the skills to write code and optimize quantum programs on real quantum computers.",
-    "codes": [
-      "CS-8803-O13",
-      "CS-7400"
-    ],
-    "numReviews": 32,
-    "rating": 3.6875,
-    "difficulty": 3.28125,
-    "workload": 11.21875
   },
   "CS-8803-O15": {
     "id": "CS-8803-O15",
@@ -1521,21 +804,6 @@
     "rating": 4.533333333333333,
     "difficulty": 1.9333333333333333,
     "workload": 4.866666666666666
-  },
-  "CS-8803-O16": {
-    "id": "CS-8803-O16",
-    "name": "Digital Health Equity",
-    "aliases": [
-      "DHE"
-    ],
-    "description": null,
-    "codes": [
-      "CS-8803-O16"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
   },
   "CS-8803-O17": {
     "id": "CS-8803-O17",
@@ -1579,21 +847,6 @@
     "rating": 4,
     "difficulty": 3,
     "workload": 11.33
-  },
-  "CS-8803-O22": {
-    "id": "CS-8803-O22",
-    "name": "Security Incident Response",
-    "aliases": [
-      "SIR"
-    ],
-    "description": null,
-    "codes": [
-      "CS-8803-O22"
-    ],
-    "numReviews": 1,
-    "rating": 2,
-    "difficulty": 1,
-    "workload": 10
   },
   "CS-8803-O23": {
     "id": "CS-8803-O23",
@@ -1664,19 +917,6 @@
     "rating": null,
     "difficulty": null,
     "workload": null
-  },
-  "CS-8803-OC1": {
-    "id": "CS-8803-OC1",
-    "name": "Security Operations and Incidence Response",
-    "aliases": [],
-    "description": null,
-    "codes": [
-      "CS-8803-OC1"
-    ],
-    "numReviews": 7,
-    "rating": 4.14,
-    "difficulty": 2,
-    "workload": 5.43
   },
   "CS-8813": {
     "id": "CS-8813",
@@ -1839,19 +1079,6 @@
     "difficulty": null,
     "workload": null
   },
-  "ECE-6266": {
-    "id": "ECE-6266",
-    "name": "Energy Systems Practicum",
-    "aliases": [],
-    "description": null,
-    "codes": [
-      "ECE-6266"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
   "ECE-6320": {
     "id": "ECE-6320",
     "name": "Power System Control and Operation",
@@ -1917,32 +1144,6 @@
     "difficulty": null,
     "workload": null
   },
-  "ECE-8803c": {
-    "id": "ECE-8803c",
-    "name": "Embedded Systems",
-    "aliases": [],
-    "description": null,
-    "codes": [
-      "ECE-8803c"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "ECE-8803d": {
-    "id": "ECE-8803d",
-    "name": "Embedded Systems Security",
-    "aliases": [],
-    "description": null,
-    "codes": [
-      "ECE-8803d"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
   "ECE-8803e": {
     "id": "ECE-8803e",
     "name": "Introduction to Cyber Physical Electric Energy Systems",
@@ -1963,19 +1164,6 @@
     "description": null,
     "codes": [
       "ECE-8803g"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "ECE-8803h": {
-    "id": "ECE-8803h",
-    "name": "Software Vulnerabilities & Security",
-    "aliases": [],
-    "description": null,
-    "codes": [
-      "ECE-8803h"
     ],
     "numReviews": 0,
     "rating": null,
@@ -2453,21 +1641,6 @@
     "difficulty": 1,
     "workload": 3
   },
-  "PUBP-6266": {
-    "id": "PUBP-6266",
-    "name": "Policy Practicum",
-    "aliases": [
-      "PP"
-    ],
-    "description": null,
-    "codes": [
-      "PUBP-6266"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
   "PUBP-6501": {
     "id": "PUBP-6501",
     "name": "Information Policy and Management",
@@ -2542,20 +1715,5 @@
     "rating": 3.6,
     "difficulty": 2,
     "workload": 13.6
-  },
-  "VIP-6600": {
-    "id": "VIP-6600",
-    "name": "Vertically Integrated Projects",
-    "aliases": [
-      "VIP"
-    ],
-    "description": null,
-    "codes": [
-      "VIP-6600"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
   }
 }

@@ -7,7 +7,7 @@ const OUTPUT_FILE = fileURLToPath(new URL('../src/lib/courses.generated.json', i
 const SPECS_FILE = fileURLToPath(new URL('../src/lib/data.js', import.meta.url));
 // Abort rather than ship a partial scrape if a source returns far fewer courses than before
 const MIN_COURSE_RATIO = 0.8;
-const COURSE_CODE_PATTERN = /"(C[A-Z]{1,3}-\d{4}[A-Z0-9-]*)"/g;
+const COURSE_CODE_PATTERN = /"([A-Z]{2,5}-\d{4}[A-Z0-9-]*)"/g;
 const COURSE_FIELDS = ['id', 'name', 'aliases', 'description', 'codes', 'numReviews', 'rating', 'difficulty', 'workload'];
 
 const readPrevious = () => {
@@ -23,11 +23,30 @@ const sortKeys = (obj) =>
 
 const pick = (course) => Object.fromEntries(COURSE_FIELDS.map(f => [f, course[f] ?? null]));
 
-/** Codes referenced by the hand-maintained specs in data.js */
+const SPECS_MARKER = 'export const specs';
+// A spec course entry is a line holding only a quoted course code, e.g.   "CS-6505",
+const SPEC_LINE_PATTERN = /^\s*"([A-Z]{2,5}-\d{4}[A-Z0-9-]*)",?\s*$/;
+
+/** Course codes referenced by the hand-maintained specs in data.js */
 const specCodes = () => {
   const text = readFileSync(SPECS_FILE, 'utf8');
-  const specsText = text.slice(text.indexOf('export const specs'));
+  const specsText = text.slice(text.indexOf(SPECS_MARKER));
   return new Set([...specsText.matchAll(COURSE_CODE_PATTERN)].map(m => m[1]));
+};
+
+/** Drops spec entries for courses that aren't offered (absent from the fetched data). Returns the removed codes. */
+const pruneSpecs = (validIds) => {
+  const text = readFileSync(SPECS_FILE, 'utf8');
+  const split = text.indexOf(SPECS_MARKER);
+  const removed = new Set();
+  const kept = text.slice(split).split('\n').filter(line => {
+    const code = line.match(SPEC_LINE_PATTERN)?.[1];
+    if (!code || validIds.has(code)) return true;
+    removed.add(code);
+    return false;
+  });
+  if (removed.size) writeFileSync(SPECS_FILE, text.slice(0, split) + kept.join('\n'));
+  return [...removed].sort();
 };
 
 async function main() {
@@ -52,15 +71,15 @@ async function main() {
   const nextIds = new Set(Object.keys(courses));
   const added = [...nextIds].filter(id => !prevIds.has(id));
   const removed = [...prevIds].filter(id => !nextIds.has(id));
-  const orphans = [...specCodes()].filter(code => !nextIds.has(code)).sort();
   const unplaced = added.filter(id => !specCodes().has(id));
 
   writeFileSync(OUTPUT_FILE, JSON.stringify(courses, null, 2) + '\n');
+  const pruned = pruneSpecs(nextIds);
 
   console.log(`Wrote ${count} courses to ${OUTPUT_FILE}`);
   if (added.length) console.log('New courses:', added.join(', '));
   if (removed.length) console.log('Dropped courses:', removed.join(', '));
-  if (orphans.length) console.log('In specs but missing from course data:', orphans.join(', '));
+  if (pruned.length) console.log(`Removed ${pruned.length} spec entries not offered online:`, pruned.join(', '));
   if (unplaced.length) console.log('New courses not in any spec:', unplaced.join(', '));
 }
 
