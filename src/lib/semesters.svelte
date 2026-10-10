@@ -1,14 +1,12 @@
 <script>
-    import { run } from "svelte/legacy";
-
     import Semester from "./semester.svelte";
     import SectionContainer from "./section-container.svelte";
-    import { activeCourses, getFromStorage, setToStorage } from "./state.js";
+    import { activeCourses, getFromStorage, setToStorage, STORAGE_KEYS } from "./state.js";
     import { dndzone } from "svelte-dnd-action";
 
     const maxSemesters = 20;
 
-    let pinned = $state(getFromStorage("pinnedSemesters", {}));
+    let pinned = $state(getFromStorage(STORAGE_KEYS.pinnedSemesters, {}));
 
     function updateSemesters(activeCourses, pinnedData) {
         if (!activeCourses.size) {
@@ -81,11 +79,8 @@
             pinned = pinned;
         }
     };
-    // Save to localStorage whenever pinned changes
-    run(() => {
-        if (typeof window !== "undefined") {
-            setToStorage("pinnedSemesters", pinned);
-        }
+    $effect(() => {
+        setToStorage(STORAGE_KEYS.pinnedSemesters, pinned);
     });
     let semesters = $derived(updateSemesters($activeCourses, pinned));
     let active = $derived(semesters.filter((a) => a.length));

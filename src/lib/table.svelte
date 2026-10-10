@@ -11,6 +11,7 @@
         activeReq,
         activeSections,
         clearCourses,
+        STORAGE_KEYS,
     } from "./state.js";
     import { specs } from "./data.js";
     import { trackTailwindColors } from "./icon.js";
@@ -56,7 +57,7 @@
 
     // SORTING
 
-    const initialSort = getFromStorage("tableSort", {
+    const initialSort = getFromStorage(STORAGE_KEYS.tableSort, {
         column: "numReviews",
         direction: "desc",
     });
@@ -72,7 +73,7 @@
                 ? "asc"
                 : "desc";
         }
-        setToStorage("tableSort", {
+        setToStorage(STORAGE_KEYS.tableSort, {
             column: sortColumn,
             direction: sortDirection,
         });
@@ -213,7 +214,7 @@
         // Get semester planning data
         let semesterPlan = {};
         try {
-            const storedPinned = localStorage.getItem("pinnedSemesters");
+            const storedPinned = localStorage.getItem(STORAGE_KEYS.pinnedSemesters);
             const pinnedSemesters = storedPinned
                 ? JSON.parse(storedPinned)
                 : {};

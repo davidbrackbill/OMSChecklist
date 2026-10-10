@@ -1,11 +1,10 @@
 <script>
-    import { run } from "svelte/legacy";
-
     import {
         activeSections,
         pinnedSections,
         getFromStorage,
         setToStorage,
+        STORAGE_KEYS,
     } from "./lib/state.js";
     import { createPanelResizer } from "./lib/resize.js";
     import Navbar from "./lib/navbar.svelte";
@@ -13,29 +12,24 @@
     import Semesters from "./lib/semesters.svelte";
     import Table from "./lib/table.svelte";
 
-    // Resizable layout state
-    const LEFT_PANEL_WIDTH = 45;
-    let leftPanelWidth = $state(LEFT_PANEL_WIDTH);
-    let mounted = $state(false);
+    const DEFAULT_LEFT_PANEL_PERCENT = 45;
+    const MIN_LEFT_PANEL_PERCENT = 20;
+    const MAX_LEFT_PANEL_PERCENT = 80;
+
+    let leftPanelWidth = $state(
+        getFromStorage(STORAGE_KEYS.leftPanelWidth, DEFAULT_LEFT_PANEL_PERCENT),
+    );
 
     let pinned = $derived($pinnedSections.intersection($activeSections));
     let nonPinned = $derived($activeSections.difference($pinnedSections));
 
-    if (typeof window !== "undefined") {
-        leftPanelWidth = getFromStorage("leftPanelWidth", LEFT_PANEL_WIDTH);
-        mounted = true;
-    }
     const panelResizer = createPanelResizer({
         onResize: (newWidth) => {
             leftPanelWidth = newWidth;
         },
-        minPercent: 20,
-        maxPercent: 80,
-    });
-    run(() => {
-        if (typeof window !== "undefined" && !panelResizer.isResizing()) {
-            setToStorage("leftPanelWidth", leftPanelWidth);
-        }
+        onEnd: () => setToStorage(STORAGE_KEYS.leftPanelWidth, leftPanelWidth),
+        minPercent: MIN_LEFT_PANEL_PERCENT,
+        maxPercent: MAX_LEFT_PANEL_PERCENT,
     });
 </script>
 
@@ -76,7 +70,6 @@
     {/if}
 {/snippet}
 
-{#if mounted}
     <div class="flex flex-col h-screen">
         <Navbar />
 
@@ -113,4 +106,3 @@
             </div>
         </div>
     </div>
-{/if}

@@ -1,7 +1,5 @@
 <!-- Holds courses and # courses fulfilled for each requirement within the spec -->
 <script>
-    import { stopPropagation } from "svelte/legacy";
-
     import { toggleCourse, toggleRows, activeReq } from "./state.js";
     import { courses } from "./data.js";
     import { trackTailwindColors } from "./icon.js";
@@ -36,7 +34,7 @@
     >
         {req}&nbsp;{reqCount}
         {#if tooltip}
-            <span class="relative group" onclick={stopPropagation(() => {})}>
+            <span class="relative group" onclick={(event) => event.stopPropagation()}>
                 <span class="inline-flex items-center justify-center w-4 h-4 text-xs text-gray-500 hover:text-gray-700 rounded-full border border-gray-400 hover:border-gray-600">i</span>
                 <Tooltip multiline={true}>
                     <div class="w-48 text-center">{tooltip}</div>
@@ -51,7 +49,10 @@
         {#each listed || [] as course}
             <button
                 class="course-item hover:opacity-70 rounded-md unstyled-button"
-                onclick={stopPropagation(() => toggleCourse(course))}
+                onclick={(event) => {
+                    event.stopPropagation();
+                    toggleCourse(course);
+                }}
             >
                 {courses[course]?.name || course}
             </button>
