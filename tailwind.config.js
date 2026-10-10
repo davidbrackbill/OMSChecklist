@@ -16,7 +16,7 @@ function createColorScale(h, s, baseL) {
 
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ['./src/**/*.{svelte,html}'],
+  content: ['./index.html', './src/**/*.{svelte,js}'],
   safelist: [
     { pattern: /^bg-(ml|graphics|robotics|systems|hci|ai|gray)-(50|100|200|300|400|500|600|700|800|900)$/ },
     { pattern: /^border-(ml|graphics|robotics|systems|hci|ai|gray)-(50|100|200|300|400|500|600|700|800|900)$/ },

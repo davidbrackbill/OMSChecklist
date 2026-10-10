@@ -6,12 +6,12 @@
         pinnedSections,
         getFromStorage,
         setToStorage,
-    } from "../lib/state.js";
-    import { createPanelResizer } from "../lib/resize.js";
-    import Navbar from "../lib/navbar.svelte";
-    import Track from "../lib/track.svelte";
-    import Semesters from "../lib/semesters.svelte";
-    import Table from "../lib/table.svelte";
+    } from "./lib/state.js";
+    import { createPanelResizer } from "./lib/resize.js";
+    import Navbar from "./lib/navbar.svelte";
+    import Track from "./lib/track.svelte";
+    import Semesters from "./lib/semesters.svelte";
+    import Table from "./lib/table.svelte";
 
     // Resizable layout state
     const LEFT_PANEL_WIDTH = 45;
