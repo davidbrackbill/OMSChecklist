@@ -1,50 +1,18 @@
 <script>
     import Req from "./req.svelte";
     import SectionContainer from "./section-container.svelte";
-    import { specs as trackRequirements } from "./data.js";
-    import { activeCourses, activeSections } from "./state.js";
+    import { specs } from "./data.js";
+    import { activeCourses } from "./state.js";
+    import { assignToBuckets } from "./buckets.js";
 
     let { track } = $props();
 
-    function divideCourses(activeCourses, _) {
-        const courses = keys.map(() => []);
-        const electiveIndex = keys.findIndex((key) => key === "Electives");
-
-        for (const course of activeCourses) {
-            let assignedToCategory = false;
-
-            for (let i = 0; i < keys.length; i++) {
-                const category = keys[i];
-                if (category === "Electives") continue;
-
-                const isInCategory = reqSets[i].has(course);
-                const hasSpace =
-                    courses[i].length < requirements[category].count;
-
-                if (isInCategory && hasSpace) {
-                    courses[i].push(course);
-                    assignedToCategory = true;
-                    break;
-                }
-            }
-
-            if (!assignedToCategory && electiveIndex !== -1) {
-                courses[electiveIndex].push(course);
-            }
-        }
-
-        return courses;
-    }
-    let requirements = $derived(trackRequirements[track]);
-    let keys = $derived(Object.keys(requirements));
-    let reqSets = $derived(
-        keys.map((category) => new Set(requirements[category]["courses"])),
-    );
-    let reqCourses = $derived(divideCourses($activeCourses, $activeSections));
+    let requirements = $derived(specs[track]);
+    let bucketCourses = $derived(assignToBuckets($activeCourses, requirements));
 </script>
 
 <SectionContainer name={track}>
     {#each Object.values(requirements) as { category: req, count, tooltip }, i}
-        <Req {track} {req} {count} {tooltip} listed={reqCourses[i]} />
+        <Req {track} {req} {count} {tooltip} listed={bucketCourses[i]} />
     {/each}
 </SectionContainer>

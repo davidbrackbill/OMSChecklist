@@ -1,4 +1,4 @@
-// Test the kebabCase function used for generating OMSCentral review URLs
+import { kebabCase } from '../src/lib/urls.js';
 
 const OLD_IMPL = (str) =>
   str
@@ -7,13 +7,7 @@ const OLD_IMPL = (str) =>
     .trim()
     .replace(/\s+/g, "-");
 
-const NEW_IMPL = (str) =>
-  str
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .trim()
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-");
+const NEW_IMPL = kebabCase;
 
 const CASES = [
   // Courses with hyphens (main fixes)
