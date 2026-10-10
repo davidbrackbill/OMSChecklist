@@ -15,6 +15,7 @@
     const DEFAULT_LEFT_PANEL_PERCENT = 45;
     const MIN_LEFT_PANEL_PERCENT = 20;
     const MAX_LEFT_PANEL_PERCENT = 80;
+    const SEMESTERS_SECTION = "Semesters";
 
     let leftPanelWidth = $state(
         getFromStorage(STORAGE_KEYS.leftPanelWidth, DEFAULT_LEFT_PANEL_PERCENT),
@@ -22,6 +23,7 @@
 
     let pinned = $derived($pinnedSections.intersection($activeSections));
     let nonPinned = $derived($activeSections.difference($pinnedSections));
+    let visibleSections = $derived([...pinned, ...nonPinned]);
 
     const panelResizer = createPanelResizer({
         onResize: (newWidth) => {
@@ -33,76 +35,141 @@
     });
 </script>
 
-{#snippet CoursePanelContent($activeSections, pinned, nonPinned)}
-    {#if $activeSections.size === 0}
-        <div
-            class="text-center m-4 pb-8 pt-6 px-6 bg-gray-50 rounded-lg border border-gray-200"
-        >
-            <h1 class="font-semibold text-lg text-gray-900 mb-4">
-                Welcome to OMSCS Checklist
-            </h1>
-            <div class=" text-sm text-gray-700 space-y-3 mb-4">
-                <p>
-                    Choose a track in the menu above to get started.
-                </p>
-                <ul class="text-sm space-y-1 text-left inline-block">
-                    <li>• Double click to pin a track</li>
-                    <li>• Pinned tracks stay visible and appear first</li>
-                </ul>
-            </div>
-        </div>
-    {:else}
-        {#each pinned as name}
-            {#if name === "Semesters"}
-                <Semesters />
+<div class="app">
+    <Navbar />
+
+    <main class="layout" style="--left-panel: {leftPanelWidth}%">
+        <section class="courses">
+            {#if visibleSections.length === 0}
+                <div class="welcome">
+                    <h1>Welcome to OMSCS Checklist</h1>
+                    <p>Choose a track in the menu above to get started.</p>
+                    <ul>
+                        <li>Double click to pin a track</li>
+                        <li>Pinned tracks stay visible and appear first</li>
+                    </ul>
+                </div>
             {:else}
-                <Track track={name} />
+                {#each visibleSections as name (name)}
+                    {#if name === SEMESTERS_SECTION}
+                        <Semesters />
+                    {:else}
+                        <Track track={name} />
+                    {/if}
+                {/each}
             {/if}
-        {/each}
+        </section>
 
-        {#each nonPinned as name}
-            {#if name === "Semesters"}
-                <Semesters />
-            {:else}
-                <Track track={name} />
-            {/if}
-        {/each}
-    {/if}
-{/snippet}
+        <button
+            class="resizer"
+            aria-label="Resize panels"
+            onmousedown={panelResizer.startResize}
+        ></button>
 
-    <div class="flex flex-col h-screen">
-        <Navbar />
+        <section class="table-panel">
+            <Table />
+        </section>
+    </main>
+</div>
 
-        <!-- Mobile -->
-        <div class="lg:hidden flex flex-col flex-1 min-h-0 pt-2 pb-6">
-            <div class="px-4 mx-2 overflow-y-auto flex-1 min-h-0">
-                {@render CoursePanelContent($activeSections, pinned, nonPinned)}
-            </div>
+<style>
+    .app {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        height: 100dvh;
+    }
 
-            <div class="flex-shrink-0 max-h-[50vh] overflow-hidden pt-4">
-                <Table />
-            </div>
-        </div>
+    .layout {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+        padding: var(--spacing-sm) 0 var(--spacing-lg);
+    }
 
-        <!-- Desktop -->
-        <div class="hidden lg:flex pt-2 pb-4 flex-1 min-h-0">
-            <div
-                class="ml-2 mr-1 mx-2 max-h-full overflow-y-auto [scrollbar-gutter:stable] min-w-0"
-                style="width: {leftPanelWidth}%"
-            >
-                {@render CoursePanelContent($activeSections, pinned, nonPinned)}
-            </div>
+    .courses {
+        flex: 1;
+        min-height: 0;
+        margin: 0 var(--spacing-sm);
+        padding: 0 var(--spacing-md);
+        overflow-y: auto;
+    }
 
-            <button
-                class="w-2 cursor-col-resize relative duration-200 flex-shrink-0"
-                onmousedown={panelResizer.startResize}
-            ></button>
+    .table-panel {
+        flex-shrink: 0;
+        max-height: 50vh;
+        padding-top: var(--spacing-md);
+        overflow: hidden;
+    }
 
-            <div
-                class="max-h-full pt-2 ml-1 mr-2 min-w-0"
-                style="width: {100 - leftPanelWidth}%"
-            >
-                <Table />
-            </div>
-        </div>
-    </div>
+    .resizer {
+        display: none;
+    }
+
+    .welcome {
+        margin: var(--spacing-md);
+        padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-xl);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface-raised);
+        text-align: center;
+        font-size: 0.875rem;
+        color: var(--text-muted);
+    }
+
+    .welcome h1 {
+        margin: 0 0 var(--spacing-md);
+        color: var(--text);
+        font-size: 1.125rem;
+        font-weight: 600;
+    }
+
+    .welcome p {
+        margin: 0 0 var(--spacing-sm);
+    }
+
+    .welcome ul {
+        display: inline-block;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        text-align: left;
+    }
+
+    .welcome li::before {
+        content: "• ";
+    }
+
+    @media (min-width: 1024px) {
+        .layout {
+            flex-direction: row;
+            padding-bottom: var(--spacing-md);
+        }
+
+        .courses {
+            flex: none;
+            width: var(--left-panel);
+            min-width: 0;
+            max-height: 100%;
+            margin: 0 var(--spacing-sm);
+            padding: 0;
+            scrollbar-gutter: stable;
+        }
+
+        .resizer {
+            display: block;
+            flex-shrink: 0;
+            width: var(--spacing-sm);
+            cursor: col-resize;
+        }
+
+        .table-panel {
+            flex: 1;
+            min-width: 0;
+            max-height: 100%;
+            margin: 0 var(--spacing-sm) 0 var(--spacing-xs);
+            padding-top: var(--spacing-sm);
+        }
+    }
+</style>

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import { getHub, getCentral, parseHub, parseCentral, mergeCourses, consolidateDuplicates } from '../src/lib/fetch.js';
 
 const COURSES_FILE = fileURLToPath(new URL('../src/lib/courses.generated.json', import.meta.url));
+const META_FILE = fileURLToPath(new URL('../src/lib/data-meta.json', import.meta.url));
 const SPECS_FILE = fileURLToPath(new URL('../src/lib/data.js', import.meta.url));
 const SPECS_DECLARATION = 'export const specs';
 
@@ -15,6 +16,7 @@ const NON_CREDIT_HOURS = 0;
 const MIN_RETAINED_COURSE_RATIO = 0.8;
 const COURSE_FIELDS = ['id', 'name', 'aliases', 'description', 'codes', 'numReviews', 'rating', 'difficulty', 'workload'];
 const JSON_INDENT = 2;
+const ISO_DATE_LENGTH = 10;
 
 const allowShrinkingBelowSafetyRatio = process.argv.includes('--force');
 
@@ -59,6 +61,8 @@ const removeSpecEntriesNotIn = (offeredCodes) => {
   return [...removedCodes].sort();
 };
 
+const todayIsoDate = () => new Date().toISOString().slice(0, ISO_DATE_LENGTH);
+
 const idsOf = (courses) => courses.map(course => course.id);
 
 const difference = (idsA, idsB) => idsA.filter(id => !idsB.has(id));
@@ -100,7 +104,10 @@ async function main() {
   const droppedIds = difference([...previousIds], currentIds);
   const addedIdsMissingFromSpecs = difference(addedIds, specCodes);
 
-  writeFileSync(COURSES_FILE, JSON.stringify(courses, null, JSON_INDENT) + '\n');
+  const coursesJson = JSON.stringify(courses, null, JSON_INDENT) + '\n';
+  const coursesChanged = coursesJson !== readFileSync(COURSES_FILE, 'utf8');
+  writeFileSync(COURSES_FILE, coursesJson);
+  if (coursesChanged) writeFileSync(META_FILE, JSON.stringify({ updatedAt: todayIsoDate() }, null, JSON_INDENT) + '\n');
   const removedSpecCodes = removeSpecEntriesNotIn(currentIds);
 
   console.log(`Wrote ${currentIds.size} courses to ${COURSES_FILE}`);

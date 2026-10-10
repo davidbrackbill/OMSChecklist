@@ -6,13 +6,12 @@
         pinSection,
         clearSpecs,
     } from "./state.js";
-    import Tooltip from "./tooltip.svelte";
     import { trackIcons } from "./icon.js";
-    const images = trackIcons;
+    import { theme, toggleTheme, THEMES } from "./theme.js";
+    import { dataUpdatedAt } from "./data.js";
+    import Tooltip from "./tooltip.svelte";
 
-    let showDropdown = $state(false);
-
-    const usefulLinks = [
+    const USEFUL_LINKS = [
         { name: "OMSCS Homepage", url: "https://omscs.gatech.edu/" },
         { name: "Degree Requirements", url: "https://omscs.gatech.edu/degree-requirements" },
         { name: "Current Courses", url: "https://omscs.gatech.edu/current-courses" },
@@ -21,108 +20,77 @@
         { name: "OMSHub", url: "https://www.omshub.org/" },
         { name: "r/OMSCS", url: "https://www.reddit.com/r/OMSCS/" },
     ];
+    const GITHUB_URL = "https://github.com/davidbrackbill/omscs_spec";
+    const DATA_SOURCES_NOTE = "Aggregates OMSHub and OMSCentral";
 
-    // Helper function for icon sizing
-    function getIconClasses(key, isMobile = false) {
-        const baseSize = isMobile ? "w-6 h-6" : "w-7 h-7";
-        const inactiveSize = isMobile ? "w-5 h-5" : "w-6 h-6";
-        const hoverSize = isMobile
-            ? "hover:w-6 hover:h-6"
-            : "hover:w-7 hover:h-7";
+    let linksOpen = $state(false);
+    let isDark = $derived($theme === THEMES.dark);
+    let updatedOn = $derived(
+        new Date(dataUpdatedAt).toLocaleDateString(undefined, { timeZone: "UTC" }),
+    );
 
-        return `object-contain transition-all duration-200 ${
-            $activeSections.has(key) ? baseSize : `${inactiveSize} ${hoverSize}`
-        }`;
+    function closeLinksOnOutsideClick(event) {
+        if (!event.target.closest(".links")) linksOpen = false;
+    }
+
+    function togglePin(name) {
+        const wasPinned = $pinnedSections.has(name);
+        pinSection(name);
+        if (wasPinned) toggleSection(name);
     }
 </script>
 
-{#snippet icon(key, image, isMobile = false)}
-    <div class="relative group last:ml-6">
-        <button
-            class="flex items-center cursor-pointer opacity-70 hover:opacity-100 transition-opacity relative"
-            data-spec={key}
-            onclick={() => toggleSection(key)}
-            ondblclick={() => {
-                const wasPinned = $pinnedSections.has(key);
-                pinSection(key);
-                if (wasPinned) {
-                    toggleSection(key);
-                }
-            }}
-        >
-            <img class={getIconClasses(key, isMobile)} src={image} alt="" />
-            {#if $pinnedSections.has(key)}
-                <div class="absolute -top-1 -right-1 text-xs">📌</div>
-            {/if}
-        </button>
-        <Tooltip text={key} />
-    </div>
-{/snippet}
+<svelte:window onclick={closeLinksOnOutsideClick} />
 
 <svelte:head>
-    {#each Object.values(images) as image}
+    {#each Object.values(trackIcons) as image}
         <link rel="preload" href={image} as="image" type="image/webp" />
     {/each}
 </svelte:head>
 
-<div
-    class="w-full py-3 px-4 drop-shadow-md flex items-center relative"
-    style="background-color: var(--color-sidebar-bg); z-index: 100;"
->
-    <!-- Mobile: Only track tabs -->
-    <div class="lg:hidden flex items-center gap-2 mx-2 flex-1 justify-center">
-        <div class="relative group">
-            <button
-                class="flex items-center
-                text-xs px-1 py-1 rounded opacity-70
-                hover:bg-red-200 hover:opacity-90
-                transition-colors"
-                onclick={clearSpecs}
-            >
+<header class="navbar">
+    <nav class="tabs">
+        <div class="has-tooltip">
+            <button class="clear" onclick={clearSpecs} aria-label="Clear tabs">
                 🗑️
             </button>
             <Tooltip text="Clear tabs" />
         </div>
 
-        {#each Object.entries(images) as [key, image]}
-            {@render icon(key, image, true)}
-        {/each}
-    </div>
-
-    <!-- Desktop: Full navbar -->
-    <div class="hidden lg:flex items-center ml-28 gap-4 mx-8">
-        <div class="relative group">
-            <button
-                class="text-sm px-2 py-1 mr-4 rounded hover:bg-red-200
-                transition-colors flex items-center opacity-70"
-                onclick={clearSpecs}
-            >
-                🗑️
-            </button>
-            <Tooltip text="Clear tabs" />
-        </div>
-
-        {#each Object.entries(images) as [key, image]}
-            {@render icon(key, image, false)}
-        {/each}
-    </div>
-
-    <!-- Desktop: Right side controls -->
-    <div class="hidden lg:flex items-center gap-3 ml-auto">
-        <div class="relative group">
-            <div class="text-xs text-gray-400 cursor-help">
-                Reviews last updated: 10/14/25
-            </div>
-            <Tooltip text="Aggregates OMSHub and OMSCentral" />
-        </div>
-
-        <!-- Useful Links Dropdown -->
-        <div class="relative">
-            <div class="group">
+        {#each Object.entries(trackIcons) as [name, image]}
+            <div class="tab has-tooltip">
                 <button
-                    class="text-gray-400 hover:text-gray-600 transition-colors flex items-center"
-                    onclick={() => showDropdown = !showDropdown}
-                    onblur={() => setTimeout(() => showDropdown = false, 200)}
+                    class="tab-button"
+                    data-spec={name}
+                    data-active={$activeSections.has(name)}
+                    aria-label={name}
+                    aria-pressed={$activeSections.has(name)}
+                    onclick={() => toggleSection(name)}
+                    ondblclick={() => togglePin(name)}
+                >
+                    <img src={image} alt="" />
+                    {#if $pinnedSections.has(name)}
+                        <span class="pin">📌</span>
+                    {/if}
+                </button>
+                <Tooltip text={name} />
+            </div>
+        {/each}
+    </nav>
+
+    <div class="controls">
+        <div class="updated has-tooltip">
+            Reviews last updated: {updatedOn}
+            <Tooltip text={DATA_SOURCES_NOTE} />
+        </div>
+
+        <div class="links">
+            <div class="has-tooltip">
+                <button
+                    class="icon-button"
+                    aria-label="Useful links"
+                    aria-expanded={linksOpen}
+                    onclick={() => (linksOpen = !linksOpen)}
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="10"></circle>
@@ -130,41 +98,219 @@
                         <line x1="12" y1="8" x2="12.01" y2="8"></line>
                     </svg>
                 </button>
-                {#if !showDropdown}
+                {#if !linksOpen}
                     <Tooltip text="Useful Links" />
                 {/if}
             </div>
-            {#if showDropdown}
-                <div class="absolute right-0 mt-2 w-56 bg-white rounded-md shadow-lg z-50 border border-gray-200">
-                    <div class="py-1">
-                        {#each usefulLinks as link, i}
-                            <a
-                                href={link.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
-                            >
+            {#if linksOpen}
+                <ul class="menu">
+                    {#each USEFUL_LINKS as link}
+                        <li>
+                            <a href={link.url} target="_blank" rel="noopener noreferrer">
                                 {link.name}
                             </a>
-                            {#if i < usefulLinks.length - 1}
-                                <hr class="border-gray-200" />
-                            {/if}
-                        {/each}
-                    </div>
-                </div>
+                        </li>
+                    {/each}
+                </ul>
             {/if}
         </div>
 
-        <div class="relative group">
-            <Tooltip text="Github" />
+        <div class="github has-tooltip">
             <a
-                href="https://github.com/davidbrackbill/omscs_spec"
+                class="icon-button"
+                href={GITHUB_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-gray-400 hover:text-gray-600 transition-colors flex items-center"
+                aria-label="GitHub"
             >
-                <img src="/github.svg" alt="GitHub" class="w-4 h-4" />
+                <span class="github-icon"></span>
             </a>
+            <Tooltip text="Github" />
+        </div>
+
+        <div class="has-tooltip">
+            <button
+                class="icon-button"
+                onclick={toggleTheme}
+                aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+            >
+                {#if isDark}
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+                    </svg>
+                {:else}
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                {/if}
+            </button>
+            <Tooltip text={isDark ? "Light theme" : "Dark theme"} position="bottom-right" />
         </div>
     </div>
-</div>
+</header>
+
+<style>
+    .navbar {
+        --icon-size: 1.25rem;
+        --icon-size-emphasis: 1.5rem;
+
+        position: relative;
+        display: flex;
+        align-items: center;
+        width: 100%;
+        padding: 0.75rem var(--spacing-md);
+        background: var(--color-sidebar-bg);
+        box-shadow: var(--shadow-navbar);
+        z-index: var(--z-navbar);
+    }
+
+    .tabs {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        justify-content: center;
+        gap: var(--spacing-sm);
+    }
+
+    .clear {
+        padding: var(--spacing-xs);
+        border-radius: var(--spacing-xs);
+        font-size: 0.75rem;
+        opacity: 0.7;
+        transition: background-color 0.15s, opacity 0.15s;
+    }
+
+    .clear:hover {
+        background: var(--danger-wash);
+        opacity: 0.9;
+    }
+
+    .tab:last-child {
+        margin-left: var(--spacing-lg);
+    }
+
+    .tab-button {
+        position: relative;
+        display: flex;
+        align-items: center;
+        opacity: 0.7;
+        transition: opacity 0.15s;
+    }
+
+    .tab-button:hover,
+    .tab-button:focus-visible {
+        opacity: 1;
+    }
+
+    .tab-button img {
+        width: var(--icon-size);
+        height: var(--icon-size);
+        object-fit: contain;
+        transition: width 0.2s, height 0.2s;
+    }
+
+    .tab-button:hover img,
+    .tab-button[data-active="true"] img {
+        width: var(--icon-size-emphasis);
+        height: var(--icon-size-emphasis);
+    }
+
+    .pin {
+        position: absolute;
+        top: calc(-1 * var(--spacing-xs));
+        right: calc(-1 * var(--spacing-xs));
+        font-size: 0.75rem;
+    }
+
+    .controls {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-left: auto;
+    }
+
+    .updated,
+    .links,
+    .github {
+        display: none;
+    }
+
+    .updated {
+        color: var(--text-faint);
+        font-size: 0.75rem;
+        cursor: help;
+    }
+
+    .links {
+        position: relative;
+    }
+
+    .icon-button {
+        display: flex;
+        align-items: center;
+        color: var(--text-faint);
+        transition: color 0.15s;
+    }
+
+    .icon-button:hover {
+        color: var(--text-muted);
+    }
+
+    .github-icon {
+        width: 1rem;
+        height: 1rem;
+        background: currentColor;
+        mask: url("/github.svg") center / contain no-repeat;
+    }
+
+    .menu {
+        position: absolute;
+        right: 0;
+        z-index: 50;
+        width: 14rem;
+        margin: var(--spacing-sm) 0 0;
+        padding: var(--spacing-xs) 0;
+        list-style: none;
+        border: 1px solid var(--border);
+        border-radius: 0.375rem;
+        background: var(--surface);
+        box-shadow: var(--shadow-raised);
+    }
+
+    .menu li + li {
+        border-top: 1px solid var(--border);
+    }
+
+    .menu a {
+        display: block;
+        padding: var(--spacing-sm) var(--spacing-md);
+        color: var(--text);
+        font-size: 0.875rem;
+        text-decoration: none;
+    }
+
+    .menu a:hover {
+        background: var(--surface-sunken);
+    }
+
+    @media (min-width: 1024px) {
+        .navbar {
+            --icon-size: 1.5rem;
+            --icon-size-emphasis: 1.75rem;
+        }
+
+        .tabs {
+            flex: none;
+            justify-content: flex-start;
+            gap: var(--spacing-md);
+            margin: 0 var(--spacing-xl) 0 7rem;
+        }
+
+        .updated,
+        .links,
+        .github {
+            display: block;
+        }
+    }
+</style>
