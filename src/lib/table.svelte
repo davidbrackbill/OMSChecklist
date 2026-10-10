@@ -1,6 +1,7 @@
 <!-- Right-most table for selecting courses -->
 <script>
     import { courses } from "./data.js";
+    import { averageOf, sumOf, compareNullsLast } from "./stats.js";
     import {
         activeCourses,
         toggleCourse,
@@ -102,10 +103,7 @@
             const a = A[sortColumn];
             const b = B[sortColumn];
 
-            const comparison =
-                typeof a === "string" ? a.localeCompare(b) : a - b;
-
-            return sortDirection === "asc" ? comparison : -comparison;
+            return compareNullsLast(a, b, sortDirection);
         }),
     );
 
@@ -228,14 +226,8 @@
                             .map((code) => courses[code])
                             .filter(Boolean);
                         const avgDifficulty =
-                            semesterCourses.reduce(
-                                (sum, course) => sum + course.difficulty,
-                                0,
-                            ) / semesterCourses.length;
-                        const totalWorkload = semesterCourses.reduce(
-                            (sum, course) => sum + course.workload,
-                            0,
-                        );
+                            averageOf(semesterCourses, "difficulty") ?? 0;
+                        const totalWorkload = sumOf(semesterCourses, "workload");
 
                         semesterPlan[
                             `Semester ${parseInt(semesterIndex) + 1}`

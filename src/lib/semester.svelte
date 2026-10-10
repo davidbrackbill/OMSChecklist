@@ -1,5 +1,6 @@
 <script>
     import { courses } from "./data.js";
+    import { averageOf, sumOf } from "./stats.js";
     import { flip } from "svelte/animate";
     import { dndzone } from "svelte-dnd-action";
     import Tooltip from "./tooltip.svelte";
@@ -26,7 +27,9 @@
 
     /* Svelte-dnd */
     // Give codes an id for svelte-dnd to use
-    let items = $derived(codes.map((code) => ({ code, id: code })));
+    let items = $derived(
+        codes.filter((code) => courses[code]).map((code) => ({ code, id: code })),
+    );
 
     const dndConsider = (e) => {
         items = e.detail.items;
@@ -40,18 +43,16 @@
     };
 
     /* Stats */
+    const MISSING_STAT = "-";
+    const coursesOf = (items) => items.map((item) => courses[item.code]);
+
     function getDifficulty(items) {
-        if (items.length === 0) return 0;
-        let codes = items.map((o) => o.code);
-        let sum = codes.reduce((a, b) => a + courses[b]["difficulty"], 0);
-        return (sum / codes.length).toFixed(1);
+        const average = averageOf(coursesOf(items), "difficulty");
+        return average === null ? MISSING_STAT : average.toFixed(1);
     }
 
     function getWorkload(items) {
-        let codes = items.map((o) => o.code);
-        return Math.floor(
-            codes.reduce((a, b) => a + courses[b]["workload"], 0),
-        );
+        return Math.floor(sumOf(coursesOf(items), "workload"));
     }
 
     function getWorkloadEmoji(workload) {
