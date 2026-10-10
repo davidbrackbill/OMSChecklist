@@ -12,6 +12,7 @@ export const STORAGE_KEYS = {
 	pinnedSemesters: 'pinnedSemesters',
 	tableSort: 'tableSort',
 	leftPanelWidth: 'leftPanelWidth',
+	theme: 'theme',
 };
 
 export function getFromStorage(key, defaultValue = null) {

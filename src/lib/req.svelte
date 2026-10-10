@@ -1,61 +1,125 @@
-<!-- Holds courses and # courses fulfilled for each requirement within the spec -->
 <script>
     import { toggleCourse, toggleRows, activeReq } from "./state.js";
     import { courses } from "./data.js";
-    import { trackTailwindColors } from "./icon.js";
+    import { trackSlugs } from "./icon.js";
     import Tooltip from "./tooltip.svelte";
+    import styles from "../styles/bucket.module.css";
 
     let { track, req, count, tooltip, listed } = $props();
 
-    // Dynamic content
     let isCompleted = $derived(listed?.length === count);
-    let reqCount = $derived(
+    let progress = $derived(
         isCompleted ? "✓" : `(${listed?.length || 0}/${count})`,
     );
-
-    // Dynamic CSS
     let isActive = $derived(
         $activeReq?.track === track && $activeReq?.req === req,
     );
-    let borderColor = $derived(`border-${trackTailwindColors[track]}-500`);
-    let activeCSS = $derived(isActive ? `border-2 shadow-xl` : "");
-    let completedBg = $derived(
-        isCompleted ? `bg-${trackTailwindColors[track]}-50` : "",
-    );
 </script>
 
-<button
-    class="flex flex-col mr-2 text-sm unstyled-button"
-    onclick={() => toggleRows(track, req)}
+<section
+    class="requirement"
+    data-track={trackSlugs[track]}
+    data-complete={isCompleted}
+    data-active={isActive}
 >
-    <div
-        class="flex items-center justify-center gap-1 cursor-pointer
-    text-base text-shadow-lg pt-[--spacing-xs] pb-[--spacing-sm]"
-    >
-        {req}&nbsp;{reqCount}
+    <div class="heading">
+        <button class="title" onclick={() => toggleRows(track, req)}>
+            {req}&nbsp;{progress}
+        </button>
         {#if tooltip}
-            <span class="relative group" onclick={(event) => event.stopPropagation()}>
-                <span class="inline-flex items-center justify-center w-4 h-4 text-xs text-gray-500 hover:text-gray-700 rounded-full border border-gray-400 hover:border-gray-600">i</span>
+            <span class="info has-tooltip" tabindex="0" role="note">
+                i
                 <Tooltip multiline={true}>
-                    <div class="w-48 text-center">{tooltip}</div>
+                    <div class="tooltip-body">{tooltip}</div>
                 </Tooltip>
             </span>
         {/if}
     </div>
-    <div
-        data-active={isActive}
-        class="course-container border {borderColor} hover:border-2 {activeCSS} {completedBg}"
-    >
+    <div class="{styles.bucket} box">
+        <button
+            class="filter"
+            aria-label="Show only {req} courses"
+            onclick={() => toggleRows(track, req)}
+        ></button>
         {#each listed || [] as course}
             <button
-                class="course-item hover:opacity-70 rounded-md unstyled-button"
-                onclick={(event) => {
-                    event.stopPropagation();
-                    toggleCourse(course);
-                }}
+                class="{styles.item} entry"
+                onclick={() => toggleCourse(course)}
             >
                 {courses[course]?.name || course}
             </button>
         {/each}
     </div>
-</button>
+</section>
+
+<style>
+    .requirement {
+        display: flex;
+        flex-direction: column;
+        margin-right: var(--spacing-sm);
+        font-size: 0.875rem;
+        text-align: center;
+    }
+
+    .heading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--spacing-xs);
+        padding: var(--spacing-xs) 0 var(--spacing-sm);
+        font-size: 1rem;
+    }
+
+    .info {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1rem;
+        height: 1rem;
+        border: 1px solid var(--border-strong);
+        border-radius: 50%;
+        color: var(--text-faint);
+        font-size: 0.75rem;
+        cursor: default;
+    }
+
+    .info:hover {
+        border-color: var(--text-muted);
+        color: var(--text-muted);
+    }
+
+    .tooltip-body {
+        width: 12rem;
+        text-align: center;
+    }
+
+    .box {
+        border-color: var(--track-accent);
+    }
+
+    .box:hover,
+    .requirement[data-active="true"] .box {
+        box-shadow: inset 0 0 0 1px var(--track-accent), var(--shadow-raised);
+    }
+
+    .requirement[data-complete="true"] .box {
+        background: var(--track-tint);
+    }
+
+    .requirement[data-active="true"] .box {
+        box-shadow: inset 0 0 0 1px var(--track-accent), var(--shadow-drop-target);
+    }
+
+    .filter {
+        position: absolute;
+        inset: 0;
+    }
+
+    .entry {
+        position: relative;
+    }
+
+    .entry:hover {
+        opacity: 0.7;
+    }
+</style>

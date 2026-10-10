@@ -5,6 +5,14 @@
 		<link rel="icon" type="image/webp" href="/favicon.webp" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>OMSChecklist</title>
+		<script>
+			(function () {
+				var stored = null;
+				try { stored = localStorage.getItem('theme'); } catch (error) {}
+				var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+				document.documentElement.dataset.theme = stored === 'light' || stored === 'dark' ? stored : (prefersDark ? 'dark' : 'light');
+			})();
+		</script>
 	</head>
 	<body>
 		<div id="app"></div>

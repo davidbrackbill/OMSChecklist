@@ -1,0 +1,24 @@
+.bucket {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    width: var(--bucket-width);
+    min-width: var(--bucket-width);
+    min-height: var(--bucket-height);
+    margin-bottom: var(--spacing-sm);
+    padding: var(--spacing-sm);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-raised);
+}
+
+.item {
+    cursor: pointer;
+    margin-bottom: var(--spacing-xs);
+    padding: var(--spacing-xs) 0;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    line-height: 1.2;
+}

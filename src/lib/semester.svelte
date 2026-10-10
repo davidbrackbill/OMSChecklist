@@ -1,114 +1,130 @@
 <script>
     import { courses } from "./data.js";
-    import { averageOf, sumOf } from "./stats.js";
     import { flip } from "svelte/animate";
     import { dndzone } from "svelte-dnd-action";
+    import { averageOf, sumOf } from "./stats.js";
     import Tooltip from "./tooltip.svelte";
+    import styles from "../styles/bucket.module.css";
 
-    /**
-     * @typedef {Object} Props
-     * @property {any} codes
-     * @property {any} index
-     * @property {any} pinned
-     * @property {number} [flipDurationMs]
-     * @property {any} [dropTargetStyle]
-     */
+    const FLIP_DURATION_MS = 100;
+    const DROP_TARGET_STYLE = { "box-shadow": "var(--shadow-drop-target)" };
+    const MISSING_STAT = "-";
+    const WORKLOAD_EMOJIS = [[11, "💨"], [17, "⌚"], [25, "⌛"]];
+    const WORKLOAD_EMOJI_OVERFLOW = "⏳";
+    const DIFFICULTY_EMOJIS = [[2.8, "😴"], [3.5, "🤓"], [4.3, "😤"]];
+    const DIFFICULTY_EMOJI_OVERFLOW = "🫠";
 
-    /** @type {Props} */
-    let {
-        codes,
-        index,
-        pinned = $bindable(),
-        flipDurationMs = 100,
-        dropTargetStyle = {
-            "box-shadow": "var(--shadow-drop-target)",
-        },
-    } = $props();
+    let { codes, index, pinned = $bindable() } = $props();
 
-    /* Svelte-dnd */
-    // Give codes an id for svelte-dnd to use
     let items = $derived(
-        codes.filter((code) => courses[code]).map((code) => ({ code, id: code })),
+        codes
+            .filter((code) => courses[code])
+            .map((code) => ({ code, id: code })),
     );
 
-    const dndConsider = (e) => {
-        items = e.detail.items;
+    const dndConsider = (event) => {
+        items = event.detail.items;
     };
 
-    const dndFinalize = (e) => {
-        items = e.detail.items;
+    const dndFinalize = (event) => {
+        items = event.detail.items;
         if (items.length === 0) delete pinned[index];
-        else pinned[index] = items.map((o) => o.code);
+        else pinned[index] = items.map((item) => item.code);
         pinned = pinned;
     };
 
-    /* Stats */
-    const MISSING_STAT = "-";
-    const coursesOf = (items) => items.map((item) => courses[item.code]);
+    const emojiFor = (value, thresholds, overflow) =>
+        thresholds.find(([limit]) => value < limit)?.[1] ?? overflow;
 
-    function getDifficulty(items) {
-        const average = averageOf(coursesOf(items), "difficulty");
-        return average === null ? MISSING_STAT : average.toFixed(1);
-    }
-
-    function getWorkload(items) {
-        return Math.floor(sumOf(coursesOf(items), "workload"));
-    }
-
-    function getWorkloadEmoji(workload) {
-        if (workload < 11) return "💨";
-        if (workload < 17) return "⌚";
-        if (workload < 25) return "⌛";
-        return "⏳";
-    }
-
-    function getDifficultyEmoji(difficulty) {
-        if (difficulty < 2.8) return "😴";
-        if (difficulty < 3.5) return "🤓";
-        if (difficulty < 4.3) return "😤";
-        return "🫠";
-    }
+    let semesterCourses = $derived(items.map((item) => courses[item.code]));
+    let difficulty = $derived(averageOf(semesterCourses, "difficulty"));
+    let workload = $derived(Math.floor(sumOf(semesterCourses, "workload")));
+    let difficultyText = $derived(difficulty === null ? MISSING_STAT : difficulty.toFixed(1));
+    let difficultyEmoji = $derived(
+        difficulty === null ? "" : emojiFor(difficulty, DIFFICULTY_EMOJIS, DIFFICULTY_EMOJI_OVERFLOW),
+    );
+    let workloadEmoji = $derived(emojiFor(workload, WORKLOAD_EMOJIS, WORKLOAD_EMOJI_OVERFLOW));
 </script>
 
-<div class="flex flex-col mr-4 text-sm mb-0.5">
-    <div class="relative group">
+<div class="semester">
+    <div class="has-tooltip">
         <section
-            class="course-container border border-black hover:border-2 mt-2"
-            use:dndzone={{ items, flipDurationMs, dropTargetStyle }}
+            class="{styles.bucket} box"
+            use:dndzone={{
+                items,
+                flipDurationMs: FLIP_DURATION_MS,
+                dropTargetStyle: DROP_TARGET_STYLE,
+            }}
             onconsider={dndConsider}
             onfinalize={dndFinalize}
         >
             {#each items as item (item.id)}
                 <div
-                    class="course-item hover:border rounded-lg"
-                    animate:flip={{ duration: flipDurationMs }}
+                    class="{styles.item} entry"
+                    animate:flip={{ duration: FLIP_DURATION_MS }}
                 >
-                    {courses[item.code]["name"]}
+                    {courses[item.code].name}
                 </div>
             {/each}
         </section>
         <Tooltip multiline={true} position="bottom-right">
-            <div class="w-40 flex-col content-center justify-center">
-                <div class="font-semibold mb-1 text-center">
-                    Semester {index + 1}
+            <div class="tooltip-body">
+                <div class="tooltip-title">Semester {index + 1}</div>
+                <div class="tooltip-line">
+                    {difficultyText} average difficulty {difficultyEmoji}
                 </div>
-                <div class="mb-1 text-center">
-                    {getDifficulty(items)}
-                    average difficulty {getDifficultyEmoji(
-                        getDifficulty(items),
-                    )}
-                </div>
-                <div class="text-center">
-                    {getWorkload(items)}
-                    hours per week {getWorkloadEmoji(getWorkload(items))}
-                </div>
+                <div>{workload} hours per week {workloadEmoji}</div>
             </div>
         </Tooltip>
     </div>
-    <div class="semester-stats flex items-center gap-1 text-xs -mt-1">
-        <div>
-            {getDifficultyEmoji(getDifficulty(items))}{getDifficulty(items)}
-        </div>
-        <div>{getWorkloadEmoji(getWorkload(items))}{getWorkload(items)}</div>
+    <div class="stats">
+        <div>{difficultyEmoji}{difficultyText}</div>
+        <div>{workloadEmoji}{workload}</div>
     </div>
 </div>
+
+<style>
+    .semester {
+        display: flex;
+        flex-direction: column;
+        margin-right: var(--spacing-md);
+        margin-bottom: 0.125rem;
+        font-size: 0.875rem;
+    }
+
+    .box {
+        margin-top: var(--spacing-sm);
+        border-color: var(--border-contrast);
+    }
+
+    .box:hover {
+        box-shadow: inset 0 0 0 1px var(--border-contrast), var(--shadow-raised);
+    }
+
+    .entry:hover {
+        border-radius: var(--radius);
+        box-shadow: inset 0 0 0 1px var(--border-strong);
+    }
+
+    .tooltip-body {
+        width: 10rem;
+        text-align: center;
+    }
+
+    .tooltip-title {
+        margin-bottom: var(--spacing-xs);
+        font-weight: 600;
+    }
+
+    .tooltip-line {
+        margin-bottom: var(--spacing-xs);
+    }
+
+    .stats {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-xs);
+        margin-top: calc(-1 * var(--spacing-xs));
+        font-size: 0.75rem;
+    }
+</style>

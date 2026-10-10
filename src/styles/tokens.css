@@ -1,0 +1,115 @@
+:root {
+    color-scheme: light;
+
+    --surface: rgb(255 255 255);
+    --surface-raised: rgb(249 250 251);
+    --surface-sunken: rgb(243 244 246);
+    --surface-hover: rgb(229 231 235);
+    --text: rgb(17 24 39);
+    --text-muted: rgb(75 85 99);
+    --text-faint: rgb(156 163 175);
+    --border: rgb(229 231 235);
+    --border-strong: rgb(156 163 175);
+    --border-contrast: rgb(0 0 0);
+    --focus-ring: rgb(59 130 246);
+    --danger-wash: rgb(254 202 202);
+    --tooltip-surface: rgb(17 24 39);
+    --tooltip-text: rgb(255 255 255);
+
+    --shadow-raised: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --shadow-drop-target: 0 8px 25px -5px rgb(0 0 0 / 0.3), 0 8px 10px -6px rgb(0 0 0 / 0.3);
+    --shadow-navbar: 0 4px 3px rgb(0 0 0 / 0.07), 0 2px 2px rgb(0 0 0 / 0.06);
+
+    --accent-min-lightness: 0%;
+    --tint-lightness: 95%;
+    --wash-lightness: 90%;
+
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+
+    --bucket-width: 16rem;
+    --bucket-height: 8rem;
+    --radius: 0.5rem;
+    --z-sticky: 5;
+    --z-navbar: 100;
+    --z-tooltip: 99999;
+
+    --color-sidebar-bg: var(--surface-raised);
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --surface: rgb(18 20 24);
+    --surface-raised: rgb(27 31 38);
+    --surface-sunken: rgb(36 41 49);
+    --surface-hover: rgb(48 54 64);
+    --text: rgb(232 234 237);
+    --text-muted: rgb(170 176 185);
+    --text-faint: rgb(125 133 144);
+    --border: rgb(47 53 62);
+    --border-strong: rgb(84 92 104);
+    --border-contrast: rgb(208 212 218);
+    --focus-ring: rgb(96 165 250);
+    --danger-wash: rgb(110 40 40);
+    --tooltip-surface: rgb(54 60 70);
+    --tooltip-text: rgb(232 234 237);
+
+    --shadow-raised: 0 4px 6px -1px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.5);
+    --shadow-drop-target: 0 8px 25px -5px rgb(0 0 0 / 0.7), 0 8px 10px -6px rgb(0 0 0 / 0.7);
+    --shadow-navbar: 0 4px 3px rgb(0 0 0 / 0.4), 0 2px 2px rgb(0 0 0 / 0.3);
+
+    --accent-min-lightness: 58%;
+    --tint-lightness: 18%;
+    --wash-lightness: 26%;
+}
+
+[data-track] {
+    --track-accent: hsl(var(--track-hue) var(--track-saturation) max(var(--track-lightness), var(--accent-min-lightness)));
+    --track-tint: hsl(var(--track-hue) var(--track-saturation) var(--tint-lightness));
+    --track-wash: hsl(var(--track-hue) var(--track-saturation) var(--wash-lightness));
+}
+
+[data-track="ml"] { --track-hue: 178; --track-saturation: 50%; --track-lightness: 60%; }
+[data-track="graphics"] { --track-hue: 184; --track-saturation: 100%; --track-lightness: 29%; }
+[data-track="robotics"] { --track-hue: 77; --track-saturation: 64%; --track-lightness: 51%; }
+[data-track="systems"] { --track-hue: 48; --track-saturation: 100%; --track-lightness: 50%; }
+[data-track="hci"] { --track-hue: 8; --track-saturation: 73%; --track-lightness: 55%; }
+[data-track="ai"] { --track-hue: 269; --track-saturation: 63%; --track-lightness: 38%; }
+
+[data-track="semesters"] {
+    --track-hue: 0;
+    --track-saturation: 0%;
+    --track-lightness: 50%;
+    --track-accent: var(--text);
+    --track-tint: var(--surface-sunken);
+    --track-wash: var(--surface-sunken);
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--surface);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}

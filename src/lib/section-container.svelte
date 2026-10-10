@@ -1,69 +1,126 @@
 <script>
     import { toggleSection, pinSection, pinnedSections } from "./state.js";
-    import { trackIcons, trackUrls } from "./icon.js";
-    import Tooltip from "./tooltip.svelte";
+    import { trackIcons, trackUrls, trackSlugs } from "./icon.js";
 
-    /**
-     * @typedef {Object} Props
-     * @property {any} name
-     * @property {string} [css]
-     * @property {import('svelte').Snippet} [children]
-     */
+    let { name, children } = $props();
 
-    /** @type {Props} */
-    let { name, css = "text-black", children } = $props();
+    function handleTitleClick(event) {
+        if (event.ctrlKey || event.metaKey) pinSection(name);
+        else toggleSection(name);
+    }
 </script>
 
-<div class="track-container">
-    <h2
-        class="font-medium text-2xl text-center cursor-pointer
-        transition-opacity flex items-center justify-center gap-2 mb-2
-        hover:opacity-80 group
-        {css}"
-        onclick={(event) => {
-            if (event.ctrlKey || event.metaKey) {
-                pinSection(name);
-            } else {
-                toggleSection(name);
-            }
-        }}
-        ondblclick={() => pinSection(name)}
-    >
-        <div class="relative mr-1">
-            <img src={trackIcons[name]} alt="" class="track-icon" />
-            {#if $pinnedSections.has(name)}
-                <span class="absolute -top-1 -right-1 text-xs">📌</span>
-            {/if}
-        </div>
-        {name}
-        {#if trackUrls[name]}
-            <span class="relative ml-1 opacity-0 group-hover:opacity-60 hover:!opacity-100 transition-opacity">
-                <a
-                    href={trackUrls[name]}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onclick={(e) => e.stopPropagation()}
-                    ondblclick={(e) => e.stopPropagation()}
-                >
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="18"
-                        height="18"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                    >
-                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-                    </svg>
-                </a>
+<section class="section" data-track={trackSlugs[name]}>
+    <h2 class="heading">
+        <button
+            class="title"
+            onclick={handleTitleClick}
+            ondblclick={() => pinSection(name)}
+        >
+            <span class="icon">
+                <img src={trackIcons[name]} alt="" />
+                {#if $pinnedSections.has(name)}
+                    <span class="pin">📌</span>
+                {/if}
             </span>
+            {name}
+        </button>
+        {#if trackUrls[name]}
+            <a
+                class="link"
+                href={trackUrls[name]}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Open the {name} specialization page"
+            >
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                </svg>
+            </a>
         {/if}
     </h2>
-    <div class="flex flex-wrap justify-center track-content">
+    <div class="content">
         {@render children?.()}
     </div>
-</div>
+</section>
+
+<style>
+    .section {
+        margin-bottom: var(--spacing-md);
+        padding: var(--spacing-md);
+    }
+
+    .heading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--spacing-sm);
+        margin: 0 0 var(--spacing-sm);
+        font-size: 1.5rem;
+        font-weight: 500;
+        line-height: 2rem;
+    }
+
+    .title {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-sm);
+        color: var(--track-accent);
+        transition: opacity 0.15s;
+    }
+
+    .title:hover {
+        opacity: 0.8;
+    }
+
+    .icon {
+        position: relative;
+        margin-right: var(--spacing-xs);
+    }
+
+    .icon img {
+        width: 1.5rem;
+        height: 1.5rem;
+        object-fit: contain;
+    }
+
+    .pin {
+        position: absolute;
+        top: calc(-1 * var(--spacing-xs));
+        right: calc(-1 * var(--spacing-xs));
+        font-size: 0.75rem;
+    }
+
+    .link {
+        display: flex;
+        color: var(--text-muted);
+        opacity: 0;
+        transition: opacity 0.15s;
+    }
+
+    .heading:hover .link,
+    .link:focus-visible {
+        opacity: 0.6;
+    }
+
+    .link:hover {
+        opacity: 1;
+    }
+
+    .content {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+</style>

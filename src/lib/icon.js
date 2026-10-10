@@ -1,11 +1,11 @@
-export const trackTailwindColors = {
+export const trackSlugs = {
     "Machine Learning": "ml",
     "Computer Graphics": "graphics",
     "Robotics": "robotics",
     "Computing Systems": "systems",
     "Human Computer Interaction": "hci",
     "Artificial Intelligence": "ai",
-    "Semesters": "gray",
+    "Semesters": "semesters",
 };
 
 export const trackIcons = {

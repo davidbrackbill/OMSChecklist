@@ -14,7 +14,7 @@
         STORAGE_KEYS,
     } from "./state.js";
     import { specs } from "./data.js";
-    import { trackTailwindColors } from "./icon.js";
+    import { trackSlugs } from "./icon.js";
     const arrow = "/arrow.svg";
 
     let showTable = $state(true);
@@ -115,9 +115,7 @@
 
     // CSS
 
-    let activeColor = $derived(
-        `bg-${trackTailwindColors[$activeReq.track] || "gray"}-100`,
-    );
+    let activeSlug = $derived(trackSlugs[$activeReq.track] ?? trackSlugs.Semesters);
 
     // Mobile column selection
     let showColumnMenu = $state(false);
@@ -311,7 +309,7 @@
     <link rel="preload" href={arrow} as="image" type="image/svg+xml" />
 </svelte:head>
 
-<div class="h-full flex flex-col">
+<div class="h-full flex flex-col" data-track={activeSlug}>
     <!-- Desktop: Column selector, search bar, and action buttons -->
     <div
         class="mb-3 px-4 flex justify-between items-center gap-4 flex-shrink-0 hidden lg:flex"
@@ -323,7 +321,7 @@
         >
             {#if $activeReq.track}
                 <button
-                    class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium {activeColor} border border-gray-300 hover:bg-opacity-80 transition-colors"
+                    class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium track-wash border border-gray-300 hover:bg-opacity-80 transition-colors"
                     onclick={clearFilter}
                     title="Clear filter"
                 >
@@ -438,7 +436,7 @@
                 </button>
 
                 <button
-                    class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium {activeColor} border border-gray-300 hover:bg-opacity-80 transition-colors"
+                    class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium track-wash border border-gray-300 hover:bg-opacity-80 transition-colors"
                     class:invisible={!$activeReq.track}
                     onclick={clearFilter}
                     title="Clear filter"
@@ -511,7 +509,7 @@
                     <tr>
                         {#each columns as column}
                             <th
-                                class="{activeColor}
+                                class="track-wash
                             first:rounded-tl-lg last:rounded-tr-lg
                             first:border-l-black last:border-r-black
                             font-medium text-sm
@@ -619,6 +617,10 @@
 </div>
 
 <style>
+    .track-wash {
+        background-color: var(--track-wash);
+    }
+
     thead {
         position: sticky;
         top: 0;

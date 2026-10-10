@@ -30,8 +30,7 @@
 
         let i = 0;
         function add(course) {
-            // First check if there's an empty pinned bucket we can use
-            const emptyPinnedIndex = Object.keys(pinned).find(
+                const emptyPinnedIndex = Object.keys(pinned).find(
                 (idx) => pinned[idx].length === 0,
             );
             if (emptyPinnedIndex !== undefined) {
@@ -40,7 +39,6 @@
                 return;
             }
 
-            // Otherwise find next available slot
             if (i in pinned || res[i].length) {
                 i++;
                 add(course);
@@ -52,7 +50,6 @@
     }
 
     function dndClick() {
-        // Check if there's already an empty bucket
         const hasEmptyBucket = Object.values(pinned).some(
             (bucket) => bucket.length === 0,
         );
@@ -64,7 +61,6 @@
         pinned = pinned;
     }
 
-    // Handle drag and drop for the + button
     const dndConsider = (_) => {};
 
     const dndFinalize = (e) => {
@@ -101,7 +97,9 @@
         <Semester bind:pinned codes={[]} index={0} />
     {/if}
     <div
-        class="group flex items-center justify-center bg-gray-100 hover:bg-gray-200 border-2 border-dashed border-gray-300 rounded transition-colors cursor-pointer mt-2 w-[--bucket-width] min-w-[--bucket-width] h-[--bucket-height] min-h-[--bucket-height] mr-[--spacing-md]"
+        class="add"
+        role="button"
+        tabindex="0"
         use:dndzone={{
             items: [],
             flipDurationMs: 100,
@@ -110,11 +108,38 @@
         onconsider={dndConsider}
         onfinalize={dndFinalize}
         onclick={dndClick}
+        onkeydown={(event) => event.key === "Enter" && dndClick()}
         title="Add new semester bucket or drag courses here"
     >
-        <span
-            class="text-2xl text-gray-500 group-hover:text-gray-600 transition-colors"
-            >+</span
-        >
+        <span class="plus">+</span>
     </div>
 </SectionContainer>
+
+<style>
+    .add {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: var(--bucket-width);
+        min-width: var(--bucket-width);
+        height: var(--bucket-height);
+        min-height: var(--bucket-height);
+        margin-top: var(--spacing-sm);
+        margin-right: var(--spacing-md);
+        border: 2px dashed var(--border-strong);
+        border-radius: 0.25rem;
+        background: var(--surface-sunken);
+        cursor: pointer;
+        transition: background-color 0.15s;
+    }
+
+    .add:hover {
+        background: var(--surface-hover);
+    }
+
+    .plus {
+        color: var(--text-muted);
+        font-size: 1.5rem;
+        line-height: 2rem;
+    }
+</style>
