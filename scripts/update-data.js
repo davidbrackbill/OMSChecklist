@@ -3,84 +3,113 @@ import { fileURLToPath } from 'url';
 
 import { getHub, getCentral, parseHub, parseCentral, mergeCourses } from '../src/lib/fetch.js';
 
-const OUTPUT_FILE = fileURLToPath(new URL('../src/lib/courses.generated.json', import.meta.url));
+const COURSES_FILE = fileURLToPath(new URL('../src/lib/courses.generated.json', import.meta.url));
 const SPECS_FILE = fileURLToPath(new URL('../src/lib/data.js', import.meta.url));
-// Abort rather than ship a partial scrape if a source returns far fewer courses than before
-const MIN_COURSE_RATIO = 0.8;
-const COURSE_CODE_PATTERN = /"([A-Z]{2,5}-\d{4}[A-Z0-9-]*)"/g;
-const COURSE_FIELDS = ['id', 'name', 'aliases', 'description', 'codes', 'numReviews', 'rating', 'difficulty', 'workload'];
+const SPECS_DECLARATION = 'export const specs';
 
-const readPrevious = () => {
+const COURSE_CODE = '[A-Z]{2,5}-\\d{4}[A-Z0-9-]*';
+const QUOTED_COURSE_CODE_PATTERN = new RegExp(`"(${COURSE_CODE})"`, 'g');
+const SPEC_ENTRY_LINE_PATTERN = new RegExp(`^\\s*"(${COURSE_CODE})",?\\s*$`);
+
+const NON_CREDIT_HOURS = 0;
+const MIN_RETAINED_COURSE_RATIO = 0.8;
+const COURSE_FIELDS = ['id', 'name', 'aliases', 'description', 'codes', 'numReviews', 'rating', 'difficulty', 'workload'];
+const JSON_INDENT = 2;
+
+const allowShrinkingBelowSafetyRatio = process.argv.includes('--force');
+
+const isUntakeable = (course) => course.creditHours === NON_CREDIT_HOURS || course.isDeprecated;
+
+const readCoursesOrEmpty = () => {
   try {
-    return JSON.parse(readFileSync(OUTPUT_FILE, 'utf8'));
+    return JSON.parse(readFileSync(COURSES_FILE, 'utf8'));
   } catch {
     return {};
   }
 };
 
-const sortKeys = (obj) =>
-  Object.fromEntries(Object.entries(obj).sort(([a], [b]) => a.localeCompare(b)));
+const sortedByKey = (object) =>
+  Object.fromEntries(Object.entries(object).sort(([a], [b]) => a.localeCompare(b)));
 
-const pick = (course) => Object.fromEntries(COURSE_FIELDS.map(f => [f, course[f] ?? null]));
+const onlyCourseFields = (course) =>
+  Object.fromEntries(COURSE_FIELDS.map(field => [field, course[field] ?? null]));
 
-const SPECS_MARKER = 'export const specs';
-// A spec course entry is a line holding only a quoted course code, e.g.   "CS-6505",
-const SPEC_LINE_PATTERN = /^\s*"([A-Z]{2,5}-\d{4}[A-Z0-9-]*)",?\s*$/;
+const specsSection = (fileText) => fileText.slice(fileText.indexOf(SPECS_DECLARATION));
 
-/** Course codes referenced by the hand-maintained specs in data.js */
-const specCodes = () => {
-  const text = readFileSync(SPECS_FILE, 'utf8');
-  const specsText = text.slice(text.indexOf(SPECS_MARKER));
-  return new Set([...specsText.matchAll(COURSE_CODE_PATTERN)].map(m => m[1]));
+const readSpecCourseCodes = () => {
+  const matches = specsSection(readFileSync(SPECS_FILE, 'utf8')).matchAll(QUOTED_COURSE_CODE_PATTERN);
+  return new Set([...matches].map(match => match[1]));
 };
 
-/** Drops spec entries for courses that aren't offered (absent from the fetched data). Returns the removed codes. */
-const pruneSpecs = (validIds) => {
-  const text = readFileSync(SPECS_FILE, 'utf8');
-  const split = text.indexOf(SPECS_MARKER);
-  const removed = new Set();
-  const kept = text.slice(split).split('\n').filter(line => {
-    const code = line.match(SPEC_LINE_PATTERN)?.[1];
-    if (!code || validIds.has(code)) return true;
-    removed.add(code);
-    return false;
+const removeSpecEntriesNotIn = (offeredCodes) => {
+  const fileText = readFileSync(SPECS_FILE, 'utf8');
+  const specsStart = fileText.indexOf(SPECS_DECLARATION);
+  const removedCodes = new Set();
+
+  const keptLines = fileText.slice(specsStart).split('\n').filter(line => {
+    const code = line.match(SPEC_ENTRY_LINE_PATTERN)?.[1];
+    const isRemoved = code && !offeredCodes.has(code);
+    if (isRemoved) removedCodes.add(code);
+    return !isRemoved;
   });
-  if (removed.size) writeFileSync(SPECS_FILE, text.slice(0, split) + kept.join('\n'));
-  return [...removed].sort();
+
+  if (removedCodes.size)
+    writeFileSync(SPECS_FILE, fileText.slice(0, specsStart) + keptLines.join('\n'));
+
+  return [...removedCodes].sort();
 };
+
+const idsOf = (courses) => courses.map(course => course.id);
+
+const difference = (idsA, idsB) => idsA.filter(id => !idsB.has(id));
+
+async function fetchMergedCourses() {
+  const [hub, central] = await Promise.all([getHub(), getCentral()]);
+  const hubCourses = parseHub(hub);
+  const centralCourses = parseCentral(central);
+  console.log(`OMSHub: ${hubCourses.length} courses, OMSCentral: ${centralCourses.length} courses`);
+  return Object.values(mergeCourses(hubCourses, centralCourses));
+}
+
+function assertNotSuspiciouslySmaller(newCount, previousCount) {
+  const isTooSmall = previousCount && newCount < previousCount * MIN_RETAINED_COURSE_RATIO;
+  if (isTooSmall && !allowShrinkingBelowSafetyRatio)
+    throw new Error(`Merged ${newCount} courses vs ${previousCount} previously; refusing to write (--force to override)`);
+}
 
 async function main() {
-  const previous = readPrevious();
-  const previousCount = Object.keys(previous).length;
+  const previousIds = new Set(Object.keys(readCoursesOrEmpty()));
+  const specCodes = readSpecCourseCodes();
 
-  const [hub, central] = await Promise.all([getHub(), getCentral()]);
-  const parsedHub = parseHub(hub);
-  const parsedCentral = parseCentral(central);
-  console.log(`OMSHub: ${parsedHub.length} courses, OMSCentral: ${parsedCentral.length} courses`);
+  const mergedCourses = await fetchMergedCourses();
+  const untakeable = mergedCourses.filter(isUntakeable);
+  const untakeableButInSpecs = idsOf(untakeable.filter(course => specCodes.has(course.id)));
+  const excludedIds = idsOf(untakeable.filter(course => !specCodes.has(course.id)));
+  const excludedIdSet = new Set(excludedIds);
 
-  const merged = mergeCourses(parsedHub, parsedCentral);
-  const courses = sortKeys(Object.fromEntries(
-    Object.entries(merged).map(([id, course]) => [id, pick(course)])
+  const courses = sortedByKey(Object.fromEntries(
+    mergedCourses
+      .filter(course => !excludedIdSet.has(course.id))
+      .map(course => [course.id, onlyCourseFields(course)])
   ));
-  const count = Object.keys(courses).length;
+  const currentIds = new Set(Object.keys(courses));
 
-  if (previousCount && count < previousCount * MIN_COURSE_RATIO)
-    throw new Error(`Merged ${count} courses vs ${previousCount} previously; refusing to write`);
+  assertNotSuspiciouslySmaller(currentIds.size, previousIds.size);
 
-  const prevIds = new Set(Object.keys(previous));
-  const nextIds = new Set(Object.keys(courses));
-  const added = [...nextIds].filter(id => !prevIds.has(id));
-  const removed = [...prevIds].filter(id => !nextIds.has(id));
-  const unplaced = added.filter(id => !specCodes().has(id));
+  const addedIds = difference([...currentIds], previousIds);
+  const droppedIds = difference([...previousIds], currentIds);
+  const addedIdsMissingFromSpecs = difference(addedIds, specCodes);
 
-  writeFileSync(OUTPUT_FILE, JSON.stringify(courses, null, 2) + '\n');
-  const pruned = pruneSpecs(nextIds);
+  writeFileSync(COURSES_FILE, JSON.stringify(courses, null, JSON_INDENT) + '\n');
+  const removedSpecCodes = removeSpecEntriesNotIn(currentIds);
 
-  console.log(`Wrote ${count} courses to ${OUTPUT_FILE}`);
-  if (added.length) console.log('New courses:', added.join(', '));
-  if (removed.length) console.log('Dropped courses:', removed.join(', '));
-  if (pruned.length) console.log(`Removed ${pruned.length} spec entries not offered online:`, pruned.join(', '));
-  if (unplaced.length) console.log('New courses not in any spec:', unplaced.join(', '));
+  console.log(`Wrote ${currentIds.size} courses to ${COURSES_FILE}`);
+  if (addedIds.length) console.log('New courses:', addedIds.join(', '));
+  if (droppedIds.length) console.log('Dropped courses:', droppedIds.join(', '));
+  if (excludedIds.length) console.log(`Excluded ${excludedIds.length} non-credit or deprecated courses`);
+  if (untakeableButInSpecs.length) console.log('Deprecated/non-credit but still in specs (review):', untakeableButInSpecs.join(', '));
+  if (removedSpecCodes.length) console.log(`Removed ${removedSpecCodes.length} spec entries not offered online:`, removedSpecCodes.join(', '));
+  if (addedIdsMissingFromSpecs.length) console.log('New courses not in any spec:', addedIdsMissingFromSpecs.join(', '));
 }
 
 main().catch(error => {

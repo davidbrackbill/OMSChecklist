@@ -1,66 +1,97 @@
+const OMSHUB_STATIC_DATA_URL = 'https://raw.githubusercontent.com/omshub/data/main/static';
+const OMSCENTRAL_URL = 'https://www.omscentral.com';
+const OMSCENTRAL_COURSES_KEY = '"courses":';
+const NEXT_SERIALIZED_UNDEFINED = '$undefined';
+const REQUEST_HEADERS = { 'User-Agent': 'OMSChecklist data refresh (https://omschecklist.vercel.app)' };
+const MAX_RATING = 5;
 
-const HUB_DATA_URL = 'https://raw.githubusercontent.com/omshub/data/main/static';
-const CENTRAL_URL = 'https://www.omscentral.com';
-const CENTRAL_COURSES_KEY = '"courses":';
-const NEXT_UNDEFINED = '$undefined'; // how Next.js flight data serializes undefined
-const FETCH_HEADERS = { 'User-Agent': 'OMSChecklist data refresh (https://omschecklist.vercel.app)' };
+const NEXT_PAYLOAD_CHUNK_PATTERN = /self\.__next_f\.push\((\[.*?\])\)<\/script>/gs;
+const NEXT_TEXT_CHUNK_TYPE = 1;
+const NEXT_CHUNK_TYPE_INDEX = 0;
+const NEXT_CHUNK_TEXT_INDEX = 1;
 
-async function fetchOk(url) {
-  const res = await fetch(url, { headers: FETCH_HEADERS });
-  if (!res.ok)
-    throw new Error(`Failed to fetch ${url}: ${res.status} ${res.statusText}`);
-  return res;
+async function fetchSuccessfully(url) {
+  const response = await fetch(url, { headers: REQUEST_HEADERS });
+  if (!response.ok)
+    throw new Error(`Failed to fetch ${url}: ${response.status} ${response.statusText}`);
+  return response;
 }
 
-/** Published by OMSHub at github.com/omshub/data (the site itself is behind a bot challenge). */
 export async function getHub() {
   const [stats, courses] = await Promise.all([
-    fetchOk(`${HUB_DATA_URL}/course-stats.json`).then(r => r.json()),
-    fetchOk(`${HUB_DATA_URL}/courses.json`).then(r => r.json()),
+    fetchSuccessfully(`${OMSHUB_STATIC_DATA_URL}/course-stats.json`).then(response => response.json()),
+    fetchSuccessfully(`${OMSHUB_STATIC_DATA_URL}/courses.json`).then(response => response.json()),
   ]);
 
-  if (!stats || !courses || typeof stats !== 'object' || typeof courses !== 'object')
+  const isObject = (value) => value && typeof value === 'object';
+  if (!isObject(stats) || !isObject(courses))
     throw new Error('Unexpected OMSHub data shape');
 
   return { stats, courses };
 }
 
-/** Returns the JSON array that follows `key`, found by bracket matching (string-aware). */
-function extractArray(text, key) {
-  const idx = text.indexOf(`${key}[`);
-  if (idx < 0) return null;
-  const start = idx + key.length;
-  let depth = 0, inStr = false, esc = false;
-  for (let i = start; i < text.length; i++) {
-    const ch = text[i];
-    if (inStr) {
-      if (esc) esc = false;
-      else if (ch === '\\') esc = true;
-      else if (ch === '"') inStr = false;
-      continue;
-    }
-    if (ch === '"') inStr = true;
-    else if (ch === '[') depth++;
-    else if (ch === ']' && --depth === 0) return JSON.parse(text.slice(start, i + 1), (_, value) => value === NEXT_UNDEFINED ? undefined : value);
-  }
-  return null;
+function dropNextSerializedUndefined(_key, value) {
+  return value === NEXT_SERIALIZED_UNDEFINED ? undefined : value;
 }
 
-/** OMSCentral is a Next.js app: course data is embedded in self.__next_f.push([1, "..."]) chunks. */
-export async function getCentral() {
-  const html = await fetchOk(CENTRAL_URL).then(r => r.text());
+function findMatchingBracketEnd(text, openingBracketIndex) {
+  let depth = 0;
+  let insideString = false;
+  let escaped = false;
 
-  const payload = [...html.matchAll(/self\.__next_f\.push\((\[.*?\])\)<\/script>/gs)]
-    .map(m => { try { return JSON.parse(m[1]); } catch { return null; } })
-    .filter(chunk => chunk?.[0] === 1)
-    .map(chunk => chunk[1])
+  for (let i = openingBracketIndex; i < text.length; i++) {
+    const char = text[i];
+
+    if (insideString) {
+      if (escaped) escaped = false;
+      else if (char === '\\') escaped = true;
+      else if (char === '"') insideString = false;
+      continue;
+    }
+
+    if (char === '"') insideString = true;
+    else if (char === '[') depth++;
+    else if (char === ']' && --depth === 0) return i;
+  }
+
+  return -1;
+}
+
+function extractJsonArrayAfterKey(text, key) {
+  const keyIndex = text.indexOf(`${key}[`);
+  if (keyIndex < 0) return null;
+
+  const arrayStart = keyIndex + key.length;
+  const arrayEnd = findMatchingBracketEnd(text, arrayStart);
+  if (arrayEnd < 0) return null;
+
+  return JSON.parse(text.slice(arrayStart, arrayEnd + 1), dropNextSerializedUndefined);
+}
+
+function parseJsonOrNull(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+function joinNextTextChunks(html) {
+  return [...html.matchAll(NEXT_PAYLOAD_CHUNK_PATTERN)]
+    .map(match => parseJsonOrNull(match[1]))
+    .filter(chunk => chunk?.[NEXT_CHUNK_TYPE_INDEX] === NEXT_TEXT_CHUNK_TYPE)
+    .map(chunk => chunk[NEXT_CHUNK_TEXT_INDEX])
     .join('');
+}
 
-  const data = extractArray(payload, CENTRAL_COURSES_KEY);
-  if (!Array.isArray(data))
+export async function getCentral() {
+  const html = await fetchSuccessfully(OMSCENTRAL_URL).then(response => response.text());
+
+  const courses = extractJsonArrayAfterKey(joinNextTextChunks(html), OMSCENTRAL_COURSES_KEY);
+  if (!Array.isArray(courses))
     throw new Error('Failed to find the courses array in the OMSCentral payload');
 
-  return data;
+  return courses;
 }
 
 export function parseHub({ stats, courses }) {
@@ -93,83 +124,55 @@ export function parseCentral(centralData) {
     difficulty: course.difficulty,
     workload: course.workload,
     isDeprecated: course.isDeprecated ?? false,
+    creditHours: course.creditHours,
   }));
 }
 
-export function mergeCourses(hubData, centralData) {
+const missingToZero = (value) => (isNaN(value) ? 0 : (value ?? 0));
 
-  const courses = new Map();
-  hubData.forEach(course => {
-    courses.set(course.id, course);
-  });
+const clampToRatingScale = (value) => Math.max(0, Math.min(MAX_RATING, value));
 
-  const toZero = (value) => (isNaN(value) ? 0 : (value ?? 0))
+function weightedAverage(valueA, valueB, weightA, weightB) {
+  const [a, b, wa, wb] = [valueA, valueB, weightA, weightB].map(missingToZero);
+  const totalWeight = wa + wb;
+  return totalWeight === 0 ? 0 : (a * wa + b * wb) / totalWeight;
+}
 
-  const clamp = (value) => Math.max(0, Math.min(5, value));
+function mergeCourse(hubCourse, centralCourse) {
+  const reviewWeightedAverage = (field) =>
+    weightedAverage(hubCourse[field], centralCourse[field], hubCourse.numReviews, centralCourse.numReviews);
+  const union = (field) => Array.from(new Set([...hubCourse[field], ...centralCourse[field]]));
 
-  const weighted = (A, B, WA, WB) => {
-    const a = toZero(A);
-    const b = toZero(B);
-    const wa = toZero(WA);
-    const wb = toZero(WB);
-    const total = wa + wb;
-    if (total === 0) return 0;
-    return (a * wa + b * wb) / total;
+  return {
+    id: centralCourse.id,
+    name: centralCourse.name || hubCourse.name,
+    aliases: union('aliases'),
+    description: centralCourse.description,
+    codes: union('codes'),
+    numReviews: (hubCourse.numReviews || 0) + (centralCourse.numReviews || 0),
+    rating: clampToRatingScale(reviewWeightedAverage('rating')),
+    difficulty: clampToRatingScale(reviewWeightedAverage('difficulty')),
+    workload: reviewWeightedAverage('workload'),
+    isDeprecated: Boolean(hubCourse.isDeprecated || centralCourse.isDeprecated),
+    creditHours: centralCourse.creditHours,
   };
+}
 
+export function mergeCourses(hubData, centralData) {
+  const coursesById = new Map(hubData.map(course => [course.id, course]));
 
   centralData.forEach(centralCourse => {
-    const existingId = [centralCourse.id, ...centralCourse.codes].find(code => courses.has(code));
-    const existing = courses.get(existingId);
-    if (!existing) {
-      courses.set(centralCourse.id, centralCourse);
+    const hubId = [centralCourse.id, ...centralCourse.codes].find(code => coursesById.has(code));
+
+    if (hubId === undefined) {
+      coursesById.set(centralCourse.id, centralCourse);
       return;
     }
 
-    // Prefer Central class info to Hub's
-    const name = centralCourse.name || existing.name;
-    const aliases = Array.from(new Set([...existing.aliases, ...centralCourse.aliases]));
-    const codes = Array.from(new Set([...existing.codes, ...centralCourse.codes]));
-
-    // Combine Central + Hub ratings
-    const numReviews = (existing.numReviews || 0) + (centralCourse.numReviews || 0);
-    const rating = clamp(
-      weighted(
-        existing.rating,
-        centralCourse.rating,
-        existing.numReviews,
-        centralCourse.numReviews)
-    );
-    const difficulty = clamp(
-      weighted(
-        existing.difficulty,
-        centralCourse.difficulty,
-        existing.numReviews,
-        centralCourse.numReviews)
-    );
-    const workload = weighted(
-      existing.workload,
-      centralCourse.workload,
-      existing.numReviews,
-      centralCourse.numReviews
-    );
-
-
-    const merged = {
-      id: centralCourse.id,
-      name,
-      aliases,
-      description: centralCourse.description,
-      codes,
-      numReviews,
-      rating,
-      difficulty,
-      workload,
-    };
-
-    courses.delete(existingId);
-    courses.set(centralCourse.id, merged);
+    const hubCourse = coursesById.get(hubId);
+    coursesById.delete(hubId);
+    coursesById.set(centralCourse.id, mergeCourse(hubCourse, centralCourse));
   });
 
-  return Object.fromEntries(courses);
+  return Object.fromEntries(coursesById);
 }
