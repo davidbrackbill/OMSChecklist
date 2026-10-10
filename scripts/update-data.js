@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 
-import { getHub, getCentral, parseHub, parseCentral, mergeCourses } from '../src/lib/fetch.js';
+import { getHub, getCentral, parseHub, parseCentral, mergeCourses, consolidateDuplicates } from '../src/lib/fetch.js';
 
 const COURSES_FILE = fileURLToPath(new URL('../src/lib/courses.generated.json', import.meta.url));
 const SPECS_FILE = fileURLToPath(new URL('../src/lib/data.js', import.meta.url));
@@ -68,7 +68,7 @@ async function fetchMergedCourses() {
   const hubCourses = parseHub(hub);
   const centralCourses = parseCentral(central);
   console.log(`OMSHub: ${hubCourses.length} courses, OMSCentral: ${centralCourses.length} courses`);
-  return Object.values(mergeCourses(hubCourses, centralCourses));
+  return consolidateDuplicates(Object.values(mergeCourses(hubCourses, centralCourses)));
 }
 
 function assertNotSuspiciouslySmaller(newCount, previousCount) {

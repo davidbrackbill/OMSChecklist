@@ -45,8 +45,9 @@ export const specs = {
         "CSE-6220",
         "CS-6211",
         "CS-7400",
+        "CS-6264",
         "CS-8803-O08",
-        "CS-8803-O21"
+        "CS-7295",
       ])
     },
     "Electives": {

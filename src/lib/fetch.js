@@ -4,6 +4,9 @@ const OMSCENTRAL_COURSES_KEY = '"courses":';
 const NEXT_SERIALIZED_UNDEFINED = '$undefined';
 const REQUEST_HEADERS = { 'User-Agent': 'OMSChecklist data refresh (https://omschecklist.vercel.app)' };
 const MAX_RATING = 5;
+const NAME_PREFIX_PATTERN = /^(special topics|seminar):?\s*/;
+const NAME_FILLER_PATTERN = /\bthe\b/g;
+const NON_ALPHANUMERIC_PATTERN = /[^a-z0-9]+/g;
 
 const NEXT_PAYLOAD_CHUNK_PATTERN = /self\.__next_f\.push\((\[.*?\])\)<\/script>/gs;
 const NEXT_TEXT_CHUNK_TYPE = 1;
@@ -175,4 +178,53 @@ export function mergeCourses(hubData, centralData) {
   });
 
   return Object.fromEntries(coursesById);
+}
+
+const normalizedName = (name) =>
+  name.toLowerCase()
+    .replace(NAME_PREFIX_PATTERN, '')
+    .replace(NAME_FILLER_PATTERN, ' ')
+    .replace(NON_ALPHANUMERIC_PATTERN, ' ')
+    .trim();
+
+const byShortestCode = (a, b) =>
+  a.id.length - b.id.length
+  || (b.numReviews || 0) - (a.numReviews || 0)
+  || a.id.localeCompare(b.id);
+
+function combineDuplicates(primary, duplicate) {
+  const totalReviews = (primary.numReviews || 0) + (duplicate.numReviews || 0);
+  const reviewWeightedAverage = (field) => {
+    if (totalReviews === 0) return primary[field] ?? duplicate[field] ?? null;
+    return weightedAverage(primary[field], duplicate[field], primary.numReviews, duplicate.numReviews);
+  };
+  const union = (field) => Array.from(new Set([...primary[field], ...duplicate[field]]));
+  const ratingOrNull = (value) => value === null ? null : clampToRatingScale(value);
+
+  return {
+    id: primary.id,
+    name: primary.name,
+    aliases: union('aliases'),
+    description: primary.description ?? duplicate.description,
+    codes: Array.from(new Set([primary.id, duplicate.id, ...primary.codes, ...duplicate.codes])),
+    numReviews: totalReviews,
+    rating: ratingOrNull(reviewWeightedAverage('rating')),
+    difficulty: ratingOrNull(reviewWeightedAverage('difficulty')),
+    workload: reviewWeightedAverage('workload'),
+    isDeprecated: Boolean(primary.isDeprecated && duplicate.isDeprecated),
+    creditHours: primary.creditHours ?? duplicate.creditHours,
+  };
+}
+
+export function consolidateDuplicates(courses) {
+  const groups = new Map();
+  courses.forEach(course => {
+    const key = normalizedName(course.name);
+    groups.set(key, [...(groups.get(key) || []), course]);
+  });
+
+  return [...groups.values()].map(group => {
+    const [primary, ...duplicates] = [...group].sort(byShortestCode);
+    return duplicates.reduce(combineDuplicates, primary);
+  });
 }

@@ -132,12 +132,13 @@
     ],
     "description": "The course covers the principles and technologies utilized in and the processes followed in responding to cybersecurity incidents and crises. The course utilizes real-life case studies to develop how these technologies and processes are applied within the cybersecurity industry.",
     "codes": [
-      "CS-6261"
+      "CS-6261",
+      "CS-8803-O22"
     ],
-    "numReviews": 11,
-    "rating": 3.8181818181818183,
-    "difficulty": 2,
-    "workload": 5.818181818181818
+    "numReviews": 12,
+    "rating": 3.6666666666666665,
+    "difficulty": 1.9166666666666667,
+    "workload": 6.166666666666667
   },
   "CS-6262": {
     "id": "CS-6262",
@@ -322,7 +323,8 @@
     ],
     "description": "This course introduces individual, interpersonal, and societal influences on health; how these create health disparities, and how digital health technologies can help achieve health equity.",
     "codes": [
-      "CS-6435"
+      "CS-6435",
+      "CS-8803-O16"
     ],
     "numReviews": 1,
     "rating": 4,
@@ -566,16 +568,18 @@
     "id": "CS-7295",
     "name": "GPU Hardware and Software",
     "aliases": [
-      "GPU HW/SW"
+      "GPU HW/SW",
+      "GPU"
     ],
     "description": "This course explores the software and hardware aspects of GPU development. Through hands-on projects, you'll gain basic CUDA programming skills, learn optimization techniques, and develop a solid understanding of GPU architecture. Additionally, you'll study compiler principles to comprehend software-related GPU issues and read research papers on hardware challenges. By the end, you'll have enhanced your knowledge of compilers, programming, and computer architecture for modern GPUs.",
     "codes": [
-      "CS-7295"
+      "CS-7295",
+      "CS-8803-O21"
     ],
-    "numReviews": 5,
-    "rating": 4.4,
+    "numReviews": 8,
+    "rating": 4.25,
     "difficulty": 3,
-    "workload": 13.2
+    "workload": 12.498750000000001
   },
   "CS-7400": {
     "id": "CS-7400",
@@ -583,14 +587,15 @@
     "aliases": [
       "QC"
     ],
-    "description": null,
+    "description": "The goal of this course is to provide students in CS and ECE with the fundamental background on quantum computing and equip them with the skills to write code and optimize quantum programs on real quantum computers.",
     "codes": [
-      "CS-7400"
+      "CS-7400",
+      "CS-8803-O13"
     ],
-    "numReviews": 1,
-    "rating": 4,
-    "difficulty": 4,
-    "workload": 15
+    "numReviews": 33,
+    "rating": 3.696969696969697,
+    "difficulty": 3.303030303030303,
+    "workload": 11.333333333333334
   },
   "CS-7470": {
     "id": "CS-7470",
@@ -768,7 +773,8 @@
     ],
     "description": "This course surveys modern computer graphics with emphasis on AI-enabled methods for modeling,\nrendering, simulation, and animation, focusing on implicit neural representations, neural rendering,\nGaussian splatting, differentiable physics simulation, and generative models. The course positions\nthese topics within classical graphics pipelines and provides both theoretical foundations and practical skills for building interactive and realistic content in contemporary AI-driven workflows.",
     "codes": [
-      "CS-8803"
+      "CS-8803",
+      "CS-8803-O27"
     ],
     "numReviews": 3,
     "rating": 5,
@@ -833,21 +839,6 @@
     "difficulty": null,
     "workload": null
   },
-  "CS-8803-O21": {
-    "id": "CS-8803-O21",
-    "name": "GPU Hardware and Software",
-    "aliases": [
-      "GPU"
-    ],
-    "description": null,
-    "codes": [
-      "CS-8803-O21"
-    ],
-    "numReviews": 3,
-    "rating": 4,
-    "difficulty": 3,
-    "workload": 11.33
-  },
   "CS-8803-O23": {
     "id": "CS-8803-O23",
     "name": "Modern Internet Research Methods",
@@ -878,19 +869,6 @@
     "rating": 3.5,
     "difficulty": 1.75,
     "workload": 5
-  },
-  "CS-8803-O27": {
-    "id": "CS-8803-O27",
-    "name": "Computer Graphics in the AI Era",
-    "aliases": [],
-    "description": null,
-    "codes": [
-      "CS-8803-O27"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
   },
   "CS-8803-O29": {
     "id": "CS-8803-O29",
@@ -1039,26 +1017,12 @@
     "id": "CSE-8803",
     "name": "Applied Natural Language Processing",
     "aliases": [
-      "ANLP"
-    ],
-    "description": null,
-    "codes": [
-      "CSE-8803"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "CSE-8803-OAN": {
-    "id": "CSE-8803-OAN",
-    "name": "Special Topics: Applied Natural Language Processing",
-    "aliases": [
       "ANLP",
       "NLP"
     ],
     "description": "The primary objective of this course is to introduce you to broad classes of techniques and tools for analyzing text data using Natural Language Processing (NLP) algorithms and techniques. It emphasizes on how to apply pre-processing, processing, and post processing NLP techniques to analyze and develop NLP models.",
     "codes": [
+      "CSE-8803",
       "CSE-8803-OAN"
     ],
     "numReviews": 12,
@@ -1072,7 +1036,8 @@
     "aliases": [],
     "description": null,
     "codes": [
-      "ECE-6150"
+      "ECE-6150",
+      "ECE-8803a"
     ],
     "numReviews": 0,
     "rating": null,
@@ -1124,35 +1089,11 @@
     "aliases": [],
     "description": "This course provides an introduction to cyber-physical infrastructure for electric power systems, the protection, control and operation of electrical facilities, communication protocols and standardization and present practices for cybersecurity.",
     "codes": [
-      "ECE-8803"
+      "ECE-8803",
+      "ECE-8803e",
+      "ECE-8853"
     ],
-    "numReviews": 1,
-    "rating": 2,
-    "difficulty": 4,
-    "workload": 15
-  },
-  "ECE-8803a": {
-    "id": "ECE-8803a",
-    "name": "Computational Aspects of Cyber Physical Systems",
-    "aliases": [],
-    "description": null,
-    "codes": [
-      "ECE-8803a"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "ECE-8803e": {
-    "id": "ECE-8803e",
-    "name": "Introduction to Cyber Physical Electric Energy Systems",
-    "aliases": [],
-    "description": null,
-    "codes": [
-      "ECE-8803e"
-    ],
-    "numReviews": 1,
+    "numReviews": 2,
     "rating": 2,
     "difficulty": 4,
     "workload": 15
@@ -1164,19 +1105,6 @@
     "description": null,
     "codes": [
       "ECE-8803g"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
-  },
-  "ECE-8813": {
-    "id": "ECE-8813",
-    "name": "Introduction to Cyber Physical Systems Security",
-    "aliases": [],
-    "description": null,
-    "codes": [
-      "ECE-8813"
     ],
     "numReviews": 0,
     "rating": null,
@@ -1210,19 +1138,6 @@
     "rating": 4.333333333333333,
     "difficulty": 3,
     "workload": 9.333333333333334
-  },
-  "ECE-8853": {
-    "id": "ECE-8853",
-    "name": "Introduction to Cyber Physical Electric Energy Systems",
-    "aliases": [],
-    "description": null,
-    "codes": [
-      "ECE-8853"
-    ],
-    "numReviews": 0,
-    "rating": null,
-    "difficulty": null,
-    "workload": null
   },
   "ECE-8863": {
     "id": "ECE-8863",
