@@ -1,6 +1,8 @@
 import coursesData from "./courses.generated.json";
+import dataMeta from "./data-meta.json";
 
 export const courses = coursesData;
+export const dataUpdatedAt = dataMeta.updatedAt;
 
 export const course_codes = new Set(Object.keys(courses));
 
