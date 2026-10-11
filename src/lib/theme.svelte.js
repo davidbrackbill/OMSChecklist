@@ -10,28 +10,28 @@ const systemTheme = () => (systemPrefersDark.matches ? THEMES.dark : THEMES.ligh
 const storedTheme = getFromStorage(STORAGE_KEYS.theme);
 
 class ThemeState {
-	current = $state(isTheme(storedTheme) ? storedTheme : systemTheme());
+  current = $state(isTheme(storedTheme) ? storedTheme : systemTheme());
 
-	constructor() {
-		$effect.root(() => {
-			$effect(() => {
-				document.documentElement.dataset.theme = this.current;
-			});
-		});
+  constructor() {
+    $effect.root(() => {
+      $effect(() => {
+        document.documentElement.dataset.theme = this.current;
+      });
+    });
 
-		systemPrefersDark.addEventListener('change', () => {
-			if (!isTheme(getFromStorage(STORAGE_KEYS.theme))) this.current = systemTheme();
-		});
-	}
+    systemPrefersDark.addEventListener('change', () => {
+      if (!isTheme(getFromStorage(STORAGE_KEYS.theme))) this.current = systemTheme();
+    });
+  }
 
-	get isDark() {
-		return this.current === THEMES.dark;
-	}
+  get isDark() {
+    return this.current === THEMES.dark;
+  }
 
-	toggle() {
-		this.current = this.isDark ? THEMES.light : THEMES.dark;
-		setToStorage(STORAGE_KEYS.theme, this.current);
-	}
+  toggle() {
+    this.current = this.isDark ? THEMES.light : THEMES.dark;
+    setToStorage(STORAGE_KEYS.theme, this.current);
+  }
 }
 
 export const theme = new ThemeState();

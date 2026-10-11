@@ -12,7 +12,7 @@ const createLocalStorageStub = (initial = {}) => {
 
 const loadApp = async (storedValues = {}) => {
   const storage = createLocalStorageStub(
-    Object.fromEntries(Object.entries(storedValues).map(([key, value]) => [key, JSON.stringify(value)]))
+    Object.fromEntries(Object.entries(storedValues).map(([key, value]) => [key, JSON.stringify(value)])),
   );
   vi.stubGlobal('localStorage', storage);
   vi.resetModules();

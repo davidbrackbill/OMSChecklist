@@ -1,7 +1,6 @@
 const RESIZING_CURSOR = 'col-resize';
 
 export function createPanelResizer({ onResize, onEnd, minPercent = 20, maxPercent = 80 }) {
-
   const clampPercent = (percent) => Math.min(Math.max(percent, minPercent), maxPercent);
 
   function handleMouseMove(event) {

@@ -16,12 +16,15 @@ function withoutDuplicates(semesters) {
       const isNew = !seen.has(code);
       seen.add(code);
       return isNew;
-    })
+    }),
   );
 }
 
 function planFromOrderAndBreaks(order, breaks) {
-  const starts = [FIRST_INDEX, ...[...new Set(breaks)].filter((index) => index > FIRST_INDEX && index < order.length).sort((a, b) => a - b)];
+  const starts = [
+    FIRST_INDEX,
+    ...[...new Set(breaks)].filter((index) => index > FIRST_INDEX && index < order.length).sort((a, b) => a - b),
+  ];
   const semesters = starts.map((start, index) => order.slice(start, starts[index + 1] ?? order.length));
   return { semesters: withoutDuplicates(semesters).filter((codes) => codes.length > 0) };
 }
@@ -49,7 +52,9 @@ export const orderOf = ({ semesters }) => semesters.flat();
 export function syncPlan(plan, selectedCourses) {
   const selected = new Set(selectedCourses);
 
-  const kept = plan.semesters.map((codes) => codes.filter((code) => selected.has(code))).filter((codes) => codes.length > 0);
+  const kept = plan.semesters
+    .map((codes) => codes.filter((code) => selected.has(code)))
+    .filter((codes) => codes.length > 0);
 
   const planned = new Set(kept.flat());
   const added = [...selected].filter((code) => !planned.has(code)).map((code) => [code]);
@@ -58,11 +63,12 @@ export function syncPlan(plan, selectedCourses) {
 
 export function rowsOf({ semesters }) {
   return semesters.flatMap((codes, semester) =>
-    codes.length ? codes.map((code) => ({ semester, code })) : [{ semester, code: null }]
+    codes.length ? codes.map((code) => ({ semester, code })) : [{ semester, code: null }],
   );
 }
 
-export const courseCountAbove = (rows, rowIndex) => rows.slice(FIRST_INDEX, rowIndex).filter((row) => row.code !== null).length;
+export const courseCountAbove = (rows, rowIndex) =>
+  rows.slice(FIRST_INDEX, rowIndex).filter((row) => row.code !== null).length;
 
 export function moveCourseToRow(plan, code, targetRow) {
   const rows = rowsOf(plan);
@@ -148,7 +154,10 @@ function absorbFollowing(semesters, index, count) {
     remaining -= taken.length;
     next += 1;
   }
-  return [...semesters.slice(0, index + 1), ...semesters.slice(index + 1).filter((codes, position) => index + 1 + position >= next || codes.length > 0)];
+  return [
+    ...semesters.slice(0, index + 1),
+    ...semesters.slice(index + 1).filter((codes, position) => index + 1 + position >= next || codes.length > 0),
+  ];
 }
 
 function pushToFollowing(semesters, index, count) {

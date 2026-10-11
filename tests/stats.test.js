@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import { averageOf, compareNullsLast, sumOf } from '../src/lib/stats.js';
 
-const courses = [{ difficulty: 4, workload: 10 }, { difficulty: null, workload: null }, { difficulty: 2, workload: 6 }];
+const courses = [
+  { difficulty: 4, workload: 10 },
+  { difficulty: null, workload: null },
+  { difficulty: 2, workload: 6 },
+];
 const sortedWith = (values, direction) => [...values].sort((a, b) => compareNullsLast(a, b, direction));
 
 describe('stats', () => {

@@ -9,7 +9,7 @@ describe('parseCentralHtml', () => {
   const courses = parseCentralHtml(fixture('omscentral.html'));
 
   it('joins text chunks and extracts the courses array', () => {
-    expect(courses.map(course => course.name)).toEqual(['Graduate "Intro" to OS [GIOS]', 'Machine Learning']);
+    expect(courses.map((course) => course.name)).toEqual(['Graduate "Intro" to OS [GIOS]', 'Machine Learning']);
   });
 
   it('drops values serialized as $undefined', () => {
@@ -37,10 +37,20 @@ describe('parseHub', () => {
   };
 
   it('combines stats with course metadata', () => {
-    expect(parseHub(hub)).toEqual([{
-      id: 'CS-6200', name: 'Operating Systems', aliases: ['GIOS'], description: null, codes: ['CS-6200'],
-      isDeprecated: true, numReviews: 10, rating: 4, difficulty: 3, workload: 12,
-    }]);
+    expect(parseHub(hub)).toEqual([
+      {
+        id: 'CS-6200',
+        name: 'Operating Systems',
+        aliases: ['GIOS'],
+        description: null,
+        codes: ['CS-6200'],
+        isDeprecated: true,
+        numReviews: 10,
+        rating: 4,
+        difficulty: 3,
+        workload: 12,
+      },
+    ]);
   });
 
   it('falls back to the id when the course has no metadata', () => {
@@ -56,8 +66,17 @@ describe('mergeCourses', () => {
     courses: { 'CS-6200': { name: 'OS' } },
   });
   const centralCourse = {
-    id: 'CS-6200', name: 'Operating Systems', aliases: [], description: 'desc', codes: ['CS-6200', 'CS-6200-O'],
-    numReviews: 1, rating: 2, difficulty: 2, workload: 6, isDeprecated: false, creditHours: 3,
+    id: 'CS-6200',
+    name: 'Operating Systems',
+    aliases: [],
+    description: 'desc',
+    codes: ['CS-6200', 'CS-6200-O'],
+    numReviews: 1,
+    rating: 2,
+    difficulty: 2,
+    workload: 6,
+    isDeprecated: false,
+    creditHours: 3,
   };
 
   it('merges a hub course matched by any central code, weighting by reviews', () => {

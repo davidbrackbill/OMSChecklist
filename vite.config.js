@@ -2,7 +2,7 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-	plugins: [svelte()],
-	publicDir: 'static',
-	build: { outDir: 'build', emptyOutDir: true }
+  plugins: [svelte()],
+  publicDir: 'static',
+  build: { outDir: 'build', emptyOutDir: true },
 });

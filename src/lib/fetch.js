@@ -15,20 +15,18 @@ const NEXT_CHUNK_TEXT_INDEX = 1;
 
 async function fetchSuccessfully(url) {
   const response = await fetch(url, { headers: REQUEST_HEADERS });
-  if (!response.ok)
-    throw new Error(`Failed to fetch ${url}: ${response.status} ${response.statusText}`);
+  if (!response.ok) throw new Error(`Failed to fetch ${url}: ${response.status} ${response.statusText}`);
   return response;
 }
 
 export async function getHub() {
   const [stats, courses] = await Promise.all([
-    fetchSuccessfully(`${OMSHUB_STATIC_DATA_URL}/course-stats.json`).then(response => response.json()),
-    fetchSuccessfully(`${OMSHUB_STATIC_DATA_URL}/courses.json`).then(response => response.json()),
+    fetchSuccessfully(`${OMSHUB_STATIC_DATA_URL}/course-stats.json`).then((response) => response.json()),
+    fetchSuccessfully(`${OMSHUB_STATIC_DATA_URL}/courses.json`).then((response) => response.json()),
   ]);
 
   const isObject = (value) => value && typeof value === 'object';
-  if (!isObject(stats) || !isObject(courses))
-    throw new Error('Unexpected OMSHub data shape');
+  if (!isObject(stats) || !isObject(courses)) throw new Error('Unexpected OMSHub data shape');
 
   return { stats, courses };
 }
@@ -81,22 +79,21 @@ function parseJsonOrNull(text) {
 
 function joinNextTextChunks(html) {
   return [...html.matchAll(NEXT_PAYLOAD_CHUNK_PATTERN)]
-    .map(match => parseJsonOrNull(match[1]))
-    .filter(chunk => chunk?.[NEXT_CHUNK_TYPE_INDEX] === NEXT_TEXT_CHUNK_TYPE)
-    .map(chunk => chunk[NEXT_CHUNK_TEXT_INDEX])
+    .map((match) => parseJsonOrNull(match[1]))
+    .filter((chunk) => chunk?.[NEXT_CHUNK_TYPE_INDEX] === NEXT_TEXT_CHUNK_TYPE)
+    .map((chunk) => chunk[NEXT_CHUNK_TEXT_INDEX])
     .join('');
 }
 
 export function parseCentralHtml(html) {
   const courses = extractJsonArrayAfterKey(joinNextTextChunks(html), OMSCENTRAL_COURSES_KEY);
-  if (!Array.isArray(courses))
-    throw new Error('Failed to find the courses array in the OMSCentral payload');
+  if (!Array.isArray(courses)) throw new Error('Failed to find the courses array in the OMSCentral payload');
 
   return courses;
 }
 
 export async function getCentral() {
-  const html = await fetchSuccessfully(OMSCENTRAL_URL).then(response => response.text());
+  const html = await fetchSuccessfully(OMSCENTRAL_URL).then((response) => response.text());
   return parseCentralHtml(html);
 }
 
@@ -113,18 +110,18 @@ export function parseHub({ stats, courses }) {
       numReviews: stat.numReviews,
       rating: stat.avgOverall,
       difficulty: stat.avgDifficulty,
-      workload: stat.avgWorkload
+      workload: stat.avgWorkload,
     };
   });
 }
 
 export function parseCentral(centralData) {
-  return centralData.map(course => ({
+  return centralData.map((course) => ({
     id: course.codes[0].trim(),
     name: course.name,
     aliases: course.tags || [],
     description: course.description,
-    codes: (course.codes || []).map(code => code.trim()),
+    codes: (course.codes || []).map((code) => code.trim()),
     numReviews: course.reviewCount,
     rating: course.rating,
     difficulty: course.difficulty,
@@ -165,10 +162,10 @@ function mergeCourse(hubCourse, centralCourse) {
 }
 
 export function mergeCourses(hubData, centralData) {
-  const coursesById = new Map(hubData.map(course => [course.id, course]));
+  const coursesById = new Map(hubData.map((course) => [course.id, course]));
 
-  centralData.forEach(centralCourse => {
-    const hubId = [centralCourse.id, ...centralCourse.codes].find(code => coursesById.has(code));
+  centralData.forEach((centralCourse) => {
+    const hubId = [centralCourse.id, ...centralCourse.codes].find((code) => coursesById.has(code));
 
     if (hubId === undefined) {
       coursesById.set(centralCourse.id, centralCourse);
@@ -184,16 +181,15 @@ export function mergeCourses(hubData, centralData) {
 }
 
 const normalizedName = (name) =>
-  name.toLowerCase()
+  name
+    .toLowerCase()
     .replace(NAME_PREFIX_PATTERN, '')
     .replace(NAME_FILLER_PATTERN, ' ')
     .replace(NON_ALPHANUMERIC_PATTERN, ' ')
     .trim();
 
 const byShortestCode = (a, b) =>
-  a.id.length - b.id.length
-  || (b.numReviews || 0) - (a.numReviews || 0)
-  || a.id.localeCompare(b.id);
+  a.id.length - b.id.length || (b.numReviews || 0) - (a.numReviews || 0) || a.id.localeCompare(b.id);
 
 function combineDuplicates(primary, duplicate) {
   const totalReviews = (primary.numReviews || 0) + (duplicate.numReviews || 0);
@@ -202,7 +198,7 @@ function combineDuplicates(primary, duplicate) {
     return weightedAverage(primary[field], duplicate[field], primary.numReviews, duplicate.numReviews);
   };
   const union = (field) => Array.from(new Set([...primary[field], ...duplicate[field]]));
-  const ratingOrNull = (value) => value === null ? null : clampToRatingScale(value);
+  const ratingOrNull = (value) => (value === null ? null : clampToRatingScale(value));
 
   return {
     id: primary.id,
@@ -221,12 +217,12 @@ function combineDuplicates(primary, duplicate) {
 
 export function consolidateDuplicates(courses) {
   const groups = new Map();
-  courses.forEach(course => {
+  courses.forEach((course) => {
     const key = normalizedName(course.name);
     groups.set(key, [...(groups.get(key) || []), course]);
   });
 
-  return [...groups.values()].map(group => {
+  return [...groups.values()].map((group) => {
     const [primary, ...duplicates] = [...group].sort(byShortestCode);
     return duplicates.reduce(combineDuplicates, primary);
   });

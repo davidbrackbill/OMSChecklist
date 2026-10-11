@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { course_codes, specs } from '../src/lib/data.js';
 
 const buckets = Object.entries(specs).flatMap(([track, trackBuckets]) =>
-  Object.entries(trackBuckets).map(([name, bucket]) => ({ label: `${track} / ${name}`, bucket }))
+  Object.entries(trackBuckets).map(([name, bucket]) => ({ label: `${track} / ${name}`, bucket })),
 );
 
 describe('spec data', () => {
@@ -12,7 +12,7 @@ describe('spec data', () => {
   });
 
   it.each(buckets)('$label only lists courses that exist', ({ bucket }) => {
-    const unknownCodes = [...bucket.courses].filter(code => !course_codes.has(code));
+    const unknownCodes = [...bucket.courses].filter((code) => !course_codes.has(code));
     expect(unknownCodes).toEqual([]);
   });
 

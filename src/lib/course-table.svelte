@@ -1,307 +1,317 @@
 <script>
-    import { courses } from "./data.js";
-    import { compareNullsLast } from "./stats.js";
-    import { app } from "./state.svelte.js";
-    import { getFromStorage, setToStorage, STORAGE_KEYS } from "./storage.js";
-    import { reviewUrl } from "./urls.js";
-    import { COLUMNS, REVIEWS_COLUMN_KEY, DEFAULT_SORT, isColumnKey } from "./columns.js";
+  import { courses } from './data.js';
+  import { compareNullsLast } from './stats.js';
+  import { app } from './state.svelte.js';
+  import { getFromStorage, setToStorage, STORAGE_KEYS } from './storage.js';
+  import { reviewUrl } from './urls.js';
+  import { COLUMNS, REVIEWS_COLUMN_KEY, DEFAULT_SORT, isColumnKey } from './columns.js';
 
-    let { query = "" } = $props();
+  let { query = '' } = $props();
 
-    const NO_RESULTS_MESSAGE = "No results found";
-    const MISSING_VALUE = "-";
-    const DECIMAL_PLACES = 1;
-    const DATA_COLUMNS = COLUMNS.filter((column) => column.key !== REVIEWS_COLUMN_KEY);
+  const NO_RESULTS_MESSAGE = 'No results found';
+  const MISSING_VALUE = '-';
+  const DECIMAL_PLACES = 1;
+  const DATA_COLUMNS = COLUMNS.filter((column) => column.key !== REVIEWS_COLUMN_KEY);
 
-    const storedSort = getFromStorage(STORAGE_KEYS.tableSort, DEFAULT_SORT);
-    const initialSort = isColumnKey(storedSort.column) ? storedSort : DEFAULT_SORT;
+  const storedSort = getFromStorage(STORAGE_KEYS.tableSort, DEFAULT_SORT);
+  const initialSort = isColumnKey(storedSort.column) ? storedSort : DEFAULT_SORT;
 
-    let sortColumn = $state(initialSort.column);
-    let sortDirection = $state(initialSort.direction);
+  let sortColumn = $state(initialSort.column);
+  let sortDirection = $state(initialSort.direction);
 
-    const matchesQuery = (course, text) =>
-        [course.name, course.id, ...(course.aliases ?? [])].some((value) =>
-            value.toLowerCase().includes(text),
-        );
+  const matchesQuery = (course, text) =>
+    [course.name, course.id, ...(course.aliases ?? [])].some((value) => value.toLowerCase().includes(text));
 
-    let visibleCourses = $derived.by(() => {
-        const text = query.trim().toLowerCase();
-        return Object.values(courses)
-            .filter((course) => app.activeRows.has(course.id))
-            .filter((course) => !text || matchesQuery(course, text))
-            .sort((a, b) =>
-                compareNullsLast(a[sortColumn], b[sortColumn], sortDirection),
-            );
-    });
+  let visibleCourses = $derived.by(() => {
+    const text = query.trim().toLowerCase();
+    return Object.values(courses)
+      .filter((course) => app.activeRows.has(course.id))
+      .filter((course) => !text || matchesQuery(course, text))
+      .sort((a, b) => compareNullsLast(a[sortColumn], b[sortColumn], sortDirection));
+  });
 
-    function toggleSort(column) {
-        if (sortColumn === column.key) {
-            sortDirection = sortDirection === "asc" ? "desc" : "asc";
-        } else {
-            sortColumn = column.key;
-            sortDirection = column.defaultDirection;
-        }
-        setToStorage(STORAGE_KEYS.tableSort, {
-            column: sortColumn,
-            direction: sortDirection,
-        });
+  function toggleSort(column) {
+    if (sortColumn === column.key) {
+      sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+    } else {
+      sortColumn = column.key;
+      sortDirection = column.defaultDirection;
     }
+    setToStorage(STORAGE_KEYS.tableSort, {
+      column: sortColumn,
+      direction: sortDirection,
+    });
+  }
 
-    const arrowDirection = (column) =>
-        sortColumn === column.key ? sortDirection : column.defaultDirection;
+  const arrowDirection = (column) => (sortColumn === column.key ? sortDirection : column.defaultDirection);
 
-    const formatValue = (value) =>
-        typeof value === "number"
-            ? value.toFixed(DECIMAL_PLACES)
-            : (value ?? MISSING_VALUE);
+  const formatValue = (value) => (typeof value === 'number' ? value.toFixed(DECIMAL_PLACES) : (value ?? MISSING_VALUE));
 </script>
 
 <div class="scroll">
-    <table>
-        <thead>
-            <tr>
-                {#each COLUMNS as column}
-                    <th
-                        data-column={column.key}
-                        data-numeric={column.numeric}
-                        aria-sort={sortColumn === column.key
-                            ? sortDirection === "asc" ? "ascending" : "descending"
-                            : "none"}
-                    >
-                        <button class="sort" onclick={() => toggleSort(column)}>
-                            {#if !column.numeric}{column.label}{/if}
-                            <span
-                                class="arrow"
-                                data-active={sortColumn === column.key}
-                                data-direction={arrowDirection(column)}
-                            ></span>
-                            {#if column.numeric}{column.label}{/if}
-                        </button>
-                    </th>
-                {/each}
-            </tr>
-        </thead>
-        <tbody>
-            {#each visibleCourses as course (course.id)}
-                <tr data-selected={app.activeCourses.has(course.id)}>
-                    {#each DATA_COLUMNS as column, index}
-                        <td
-                            data-column={column.key}
-                            data-numeric={column.numeric}
-                            title={formatValue(course[column.key])}
-                        >
-                            {#if index === 0}
-                                <button
-                                    class="row-toggle"
-                                    aria-pressed={app.activeCourses.has(course.id)}
-                                    onclick={() => app.toggleCourse(course.id)}
-                                >
-                                    {formatValue(course[column.key])}
-                                </button>
-                            {:else}
-                                {formatValue(course[column.key])}
-                            {/if}
-                        </td>
-                    {/each}
-                    <td data-column={REVIEWS_COLUMN_KEY} data-numeric="true" title={course.numReviews}>
-                        <a
-                            class="review-link"
-                            href={reviewUrl(course.name)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            {course.numReviews}
-                        </a>
-                    </td>
-                </tr>
-            {:else}
-                <tr class="empty">
-                    <td colspan={COLUMNS.length}>{NO_RESULTS_MESSAGE}</td>
-                </tr>
-            {/each}
-        </tbody>
-    </table>
+  <table>
+    <thead>
+      <tr>
+        {#each COLUMNS as column}
+          <th
+            data-column={column.key}
+            data-numeric={column.numeric}
+            aria-sort={sortColumn === column.key ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
+          >
+            <button class="sort" onclick={() => toggleSort(column)}>
+              {#if !column.numeric}{column.label}{/if}
+              <span class="arrow" data-active={sortColumn === column.key} data-direction={arrowDirection(column)}
+              ></span>
+              {#if column.numeric}{column.label}{/if}
+            </button>
+          </th>
+        {/each}
+      </tr>
+    </thead>
+    <tbody>
+      {#each visibleCourses as course (course.id)}
+        <tr data-selected={app.activeCourses.has(course.id)}>
+          {#each DATA_COLUMNS as column, index}
+            <td data-column={column.key} data-numeric={column.numeric} title={formatValue(course[column.key])}>
+              {#if index === 0}
+                <button
+                  class="row-toggle"
+                  aria-pressed={app.activeCourses.has(course.id)}
+                  onclick={() => app.toggleCourse(course.id)}
+                >
+                  {formatValue(course[column.key])}
+                </button>
+              {:else}
+                {formatValue(course[column.key])}
+              {/if}
+            </td>
+          {/each}
+          <td data-column={REVIEWS_COLUMN_KEY} data-numeric="true" title={course.numReviews}>
+            <a class="review-link" href={reviewUrl(course.name)} target="_blank" rel="noopener noreferrer">
+              {course.numReviews}
+            </a>
+          </td>
+        </tr>
+      {:else}
+        <tr class="empty">
+          <td colspan={COLUMNS.length}>{NO_RESULTS_MESSAGE}</td>
+        </tr>
+      {/each}
+    </tbody>
+  </table>
 </div>
 
 <style>
-    .scroll {
-        flex: 1;
-        min-height: 0;
-        padding: 0 var(--spacing-md);
-        overflow-y: auto;
-        scrollbar-color: var(--scrollbar-thumb) transparent;
-        scrollbar-width: thin;
-    }
+  .scroll {
+    flex: 1;
+    min-height: 0;
+    padding: 0 var(--spacing-md);
+    overflow-y: auto;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+    scrollbar-width: thin;
+  }
 
-    table {
-        width: 100%;
-        border-collapse: separate;
-        border-spacing: 0;
-        border-radius: var(--radius);
-        background: var(--card-surface);
-        box-shadow: var(--shadow-raised);
-    }
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: var(--radius);
+    background: var(--card-surface);
+    box-shadow: var(--shadow-raised);
+  }
 
-    thead {
-        position: sticky;
-        top: 0;
-        z-index: var(--z-sticky);
-    }
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+  }
 
-    th {
-        padding: 0;
-        border-top: 1px solid var(--table-header-border);
-        border-bottom: 1px solid var(--table-header-border);
-        border-left: 1px solid var(--border-strong);
-        border-right: 1px solid var(--border-strong);
-        background: var(--track-wash);
-        font-size: var(--text-sm);
-        font-weight: var(--weight-medium);
-        white-space: nowrap;
-    }
+  th {
+    padding: 0;
+    border-top: 1px solid var(--table-header-border);
+    border-bottom: 1px solid var(--table-header-border);
+    border-left: 1px solid var(--border-strong);
+    border-right: 1px solid var(--border-strong);
+    background: var(--track-wash);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+  }
 
-    th:first-child {
-        border-left-color: var(--table-header-border);
-        border-top-left-radius: var(--radius);
-    }
+  th:first-child {
+    border-left-color: var(--table-header-border);
+    border-top-left-radius: var(--radius);
+  }
 
-    th:last-child {
-        border-right-color: var(--table-header-border);
-        border-top-right-radius: var(--radius);
-    }
+  th:last-child {
+    border-right-color: var(--table-header-border);
+    border-top-right-radius: var(--radius);
+  }
 
-    .sort {
-        display: flex;
-        align-items: center;
-        justify-content: flex-start;
-        width: 100%;
-        padding: var(--spacing-sm);
-    }
+  .sort {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    padding: var(--spacing-sm);
+  }
 
-    th[data-numeric="true"] .sort {
-        justify-content: flex-end;
-    }
+  th[data-numeric='true'] .sort {
+    justify-content: flex-end;
+  }
 
-    .arrow {
-        width: 0.75rem;
-        height: 0.75rem;
-        background: currentColor;
-        mask: url("/arrow.svg") center / contain no-repeat;
-        opacity: 0;
-    }
+  .arrow {
+    width: 0.75rem;
+    height: 0.75rem;
+    background: currentColor;
+    mask: url('/arrow.svg') center / contain no-repeat;
+    opacity: 0;
+  }
 
-    .arrow[data-direction="desc"] {
-        transform: scaleY(-1);
-    }
+  .arrow[data-direction='desc'] {
+    transform: scaleY(-1);
+  }
 
-    .arrow[data-active="true"] {
-        opacity: 1;
-    }
+  .arrow[data-active='true'] {
+    opacity: 1;
+  }
 
-    th:hover .arrow[data-active="false"] {
-        opacity: 0.5;
-    }
+  th:hover .arrow[data-active='false'] {
+    opacity: 0.5;
+  }
 
-    tbody {
-        font-size: var(--text-sm);
-    }
+  tbody {
+    font-size: var(--text-sm);
+  }
 
-    tr {
-        position: relative;
-    }
+  tr {
+    position: relative;
+  }
 
-    tbody tr:hover {
-        background: var(--surface-sunken);
-    }
+  tbody tr:hover {
+    background: var(--surface-sunken);
+  }
 
-    tr[data-selected="true"] {
-        font-weight: var(--weight-semibold);
-    }
+  tr[data-selected='true'] {
+    font-weight: var(--weight-semibold);
+  }
 
-    td {
-        max-width: 0;
-        padding: var(--spacing-xs) var(--spacing-sm);
-        border-right: 1px solid var(--border);
-        border-bottom: 1px solid var(--border);
-        overflow: hidden;
-        text-overflow: ellipsis;
-        vertical-align: top;
-        white-space: nowrap;
-    }
+  td {
+    max-width: 0;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: top;
+    white-space: nowrap;
+  }
 
-    td:last-child {
-        border-right: none;
-    }
+  td:last-child {
+    border-right: none;
+  }
 
-    td[data-numeric="true"] {
-        font-variant-numeric: tabular-nums;
-        text-align: right;
-    }
+  td[data-numeric='true'] {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
 
-    tbody tr:last-child td:first-child {
-        border-bottom-left-radius: var(--radius);
-    }
+  tbody tr:last-child td:first-child {
+    border-bottom-left-radius: var(--radius);
+  }
 
-    tbody tr:last-child td:last-child {
-        border-bottom-right-radius: var(--radius);
-    }
+  tbody tr:last-child td:last-child {
+    border-bottom-right-radius: var(--radius);
+  }
 
-    .row-toggle {
-        display: block;
-        width: 100%;
-        overflow: hidden;
-        text-align: left;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        font-weight: inherit;
-    }
+  .row-toggle {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: inherit;
+  }
 
-    .row-toggle::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-    }
+  .row-toggle::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
 
-    .review-link {
-        position: relative;
-        z-index: 1;
-        color: var(--text-muted);
-        text-decoration: underline;
-        text-decoration-color: var(--border-strong);
-        text-underline-offset: 2px;
-    }
+  .review-link {
+    position: relative;
+    z-index: 1;
+    color: var(--text-muted);
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 2px;
+  }
 
-    .review-link:hover {
-        color: var(--text);
-        text-decoration-color: currentColor;
-    }
+  .review-link:hover {
+    color: var(--text);
+    text-decoration-color: currentColor;
+  }
 
-    .empty td {
-        padding: var(--spacing-xl) 0;
-        color: var(--text-faint);
-        text-align: center;
-    }
+  .empty td {
+    padding: var(--spacing-xl) 0;
+    color: var(--text-faint);
+    text-align: center;
+  }
 
-    th[data-column="name"] { width: 40%; min-width: 120px; max-width: 300px; }
-    th[data-column="id"] { width: 12%; min-width: 60px; max-width: 80px; }
-    th[data-column="rating"] { width: 12%; min-width: 50px; max-width: 70px; }
-    th[data-column="difficulty"] { width: 12%; min-width: 60px; max-width: 80px; }
-    th[data-column="workload"] { width: 12%; min-width: 60px; max-width: 80px; }
-    th[data-column="numReviews"] { width: 12%; min-width: 50px; max-width: 70px; }
+  th[data-column='name'] {
+    width: 40%;
+    min-width: 120px;
+    max-width: 300px;
+  }
+  th[data-column='id'] {
+    width: 12%;
+    min-width: 60px;
+    max-width: 80px;
+  }
+  th[data-column='rating'] {
+    width: 12%;
+    min-width: 50px;
+    max-width: 70px;
+  }
+  th[data-column='difficulty'] {
+    width: 12%;
+    min-width: 60px;
+    max-width: 80px;
+  }
+  th[data-column='workload'] {
+    width: 12%;
+    min-width: 60px;
+    max-width: 80px;
+  }
+  th[data-column='numReviews'] {
+    width: 12%;
+    min-width: 50px;
+    max-width: 70px;
+  }
 
-    @media (max-width: 900px) {
-        [data-column="workload"] { display: none; }
+  @media (max-width: 900px) {
+    [data-column='workload'] {
+      display: none;
     }
+  }
 
-    @media (max-width: 750px) {
-        [data-column="difficulty"] { display: none; }
+  @media (max-width: 750px) {
+    [data-column='difficulty'] {
+      display: none;
     }
+  }
 
-    @media (max-width: 600px) {
-        [data-column="rating"] { display: none; }
+  @media (max-width: 600px) {
+    [data-column='rating'] {
+      display: none;
     }
+  }
 
-    @media (max-width: 450px) {
-        [data-column="numReviews"] { display: none; }
+  @media (max-width: 450px) {
+    [data-column='numReviews'] {
+      display: none;
     }
+  }
 </style>

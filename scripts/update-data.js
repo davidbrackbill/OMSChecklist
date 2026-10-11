@@ -10,7 +10,17 @@ const SPECS_FILE = fileURLToPath(new URL('../src/lib/specs.json', import.meta.ur
 
 const NON_CREDIT_HOURS = 0;
 const MIN_RETAINED_COURSE_RATIO = 0.8;
-const COURSE_FIELDS = ['id', 'name', 'aliases', 'description', 'codes', 'numReviews', 'rating', 'difficulty', 'workload'];
+const COURSE_FIELDS = [
+  'id',
+  'name',
+  'aliases',
+  'description',
+  'codes',
+  'numReviews',
+  'rating',
+  'difficulty',
+  'workload',
+];
 const JSON_INDENT = 2;
 const ISO_DATE_LENGTH = 10;
 
@@ -26,11 +36,9 @@ const readCoursesOrEmpty = () => {
   }
 };
 
-const sortedByKey = (object) =>
-  Object.fromEntries(Object.entries(object).sort(([a], [b]) => a.localeCompare(b)));
+const sortedByKey = (object) => Object.fromEntries(Object.entries(object).sort(([a], [b]) => a.localeCompare(b)));
 
-const onlyCourseFields = (course) =>
-  Object.fromEntries(COURSE_FIELDS.map(field => [field, course[field] ?? null]));
+const onlyCourseFields = (course) => Object.fromEntries(COURSE_FIELDS.map((field) => [field, course[field] ?? null]));
 
 const readSpecs = () => JSON.parse(readFileSync(SPECS_FILE, 'utf8'));
 
@@ -42,9 +50,9 @@ const removeSpecEntriesNotIn = (offeredCodes) => {
 
 const todayIsoDate = () => new Date().toISOString().slice(0, ISO_DATE_LENGTH);
 
-const idsOf = (courses) => courses.map(course => course.id);
+const idsOf = (courses) => courses.map((course) => course.id);
 
-const difference = (idsA, idsB) => idsA.filter(id => !idsB.has(id));
+const difference = (idsA, idsB) => idsA.filter((id) => !idsB.has(id));
 
 async function fetchMergedCourses() {
   const [hub, central] = await Promise.all([getHub(), getCentral()]);
@@ -57,7 +65,9 @@ async function fetchMergedCourses() {
 function assertNotSuspiciouslySmaller(newCount, previousCount) {
   const isTooSmall = previousCount && newCount < previousCount * MIN_RETAINED_COURSE_RATIO;
   if (isTooSmall && !allowShrinkingBelowSafetyRatio)
-    throw new Error(`Merged ${newCount} courses vs ${previousCount} previously; refusing to write (--force to override)`);
+    throw new Error(
+      `Merged ${newCount} courses vs ${previousCount} previously; refusing to write (--force to override)`,
+    );
 }
 
 async function main() {
@@ -66,15 +76,17 @@ async function main() {
 
   const mergedCourses = await fetchMergedCourses();
   const untakeable = mergedCourses.filter(isUntakeable);
-  const untakeableButInSpecs = idsOf(untakeable.filter(course => specCodes.has(course.id)));
-  const excludedIds = idsOf(untakeable.filter(course => !specCodes.has(course.id)));
+  const untakeableButInSpecs = idsOf(untakeable.filter((course) => specCodes.has(course.id)));
+  const excludedIds = idsOf(untakeable.filter((course) => !specCodes.has(course.id)));
   const excludedIdSet = new Set(excludedIds);
 
-  const courses = sortedByKey(Object.fromEntries(
-    mergedCourses
-      .filter(course => !excludedIdSet.has(course.id))
-      .map(course => [course.id, onlyCourseFields(course)])
-  ));
+  const courses = sortedByKey(
+    Object.fromEntries(
+      mergedCourses
+        .filter((course) => !excludedIdSet.has(course.id))
+        .map((course) => [course.id, onlyCourseFields(course)]),
+    ),
+  );
   const currentIds = new Set(Object.keys(courses));
 
   assertNotSuspiciouslySmaller(currentIds.size, previousIds.size);
@@ -93,12 +105,14 @@ async function main() {
   if (addedIds.length) console.log('New courses:', addedIds.join(', '));
   if (droppedIds.length) console.log('Dropped courses:', droppedIds.join(', '));
   if (excludedIds.length) console.log(`Excluded ${excludedIds.length} non-credit or deprecated courses`);
-  if (untakeableButInSpecs.length) console.log('Deprecated/non-credit but still in specs (review):', untakeableButInSpecs.join(', '));
-  if (removedSpecCodes.length) console.log(`Removed ${removedSpecCodes.length} spec entries not offered online:`, removedSpecCodes.join(', '));
+  if (untakeableButInSpecs.length)
+    console.log('Deprecated/non-credit but still in specs (review):', untakeableButInSpecs.join(', '));
+  if (removedSpecCodes.length)
+    console.log(`Removed ${removedSpecCodes.length} spec entries not offered online:`, removedSpecCodes.join(', '));
   if (addedIdsMissingFromSpecs.length) console.log('New courses not in any spec:', addedIdsMissingFromSpecs.join(', '));
 }
 
-main().catch(error => {
+main().catch((error) => {
   console.error('Data update failed:', error.message);
   process.exit(1);
 });

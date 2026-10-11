@@ -1,0 +1,7 @@
+build
+.vercel
+.claude
+tests/output
+src/lib/*.json
+pnpm-lock.yaml
+tests/fixtures

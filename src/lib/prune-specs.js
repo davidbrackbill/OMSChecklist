@@ -1,8 +1,8 @@
 export function specCourseCodes(specsData) {
   return new Set(
     Object.values(specsData).flatMap((requirements) =>
-      Object.values(requirements).flatMap((requirement) => requirement.courses ?? [])
-    )
+      Object.values(requirements).flatMap((requirement) => requirement.courses ?? []),
+    ),
   );
 }
 
@@ -21,8 +21,10 @@ export function pruneSpecs(specsData, offeredCodes) {
   const pruned = Object.fromEntries(
     Object.entries(specsData).map(([track, requirements]) => [
       track,
-      Object.fromEntries(Object.entries(requirements).map(([name, requirement]) => [name, pruneRequirement(requirement)])),
-    ])
+      Object.fromEntries(
+        Object.entries(requirements).map(([name, requirement]) => [name, pruneRequirement(requirement)]),
+      ),
+    ]),
   );
 
   return { specs: pruned, removedCodes: [...removedCodes].sort() };

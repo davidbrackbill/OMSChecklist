@@ -1,6 +1,6 @@
-import coursesData from "./courses.generated.json";
-import dataMeta from "./data-meta.json";
-import specsData from "./specs.json";
+import coursesData from './courses.generated.json';
+import dataMeta from './data-meta.json';
+import specsData from './specs.json';
 
 export const courses = coursesData;
 export const dataUpdatedAt = dataMeta.updatedAt;

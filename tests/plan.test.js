@@ -1,8 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  courseCountAbove, emptyPlan, moveBoundary, moveCourseToRow, moveSemesterTo, orderOf,
-  planFromLegacySemesters, rowsOf, semesterIndexAt, syncPlan, takeNextCourse, validPlan, withoutEmptySemesters,
+  courseCountAbove,
+  emptyPlan,
+  moveBoundary,
+  moveCourseToRow,
+  moveSemesterTo,
+  orderOf,
+  planFromLegacySemesters,
+  rowsOf,
+  semesterIndexAt,
+  syncPlan,
+  takeNextCourse,
+  validPlan,
+  withoutEmptySemesters,
 } from '../src/lib/plan.js';
 
 const plan = (...semesters) => ({ semesters });
@@ -44,7 +55,10 @@ describe('rowsOf and courseCountAbove', () => {
 
   it('lists a row per course and one placeholder row per empty semester', () => {
     expect(rowsOf(sample)).toEqual([
-      { semester: 0, code: 'A' }, { semester: 0, code: 'B' }, { semester: 1, code: null }, { semester: 2, code: 'C' },
+      { semester: 0, code: 'A' },
+      { semester: 0, code: 'B' },
+      { semester: 1, code: null },
+      { semester: 2, code: 'C' },
     ]);
   });
 
@@ -169,7 +183,10 @@ describe('takeNextCourse', () => {
   });
 
   it('removes the next semester when it runs out of courses', () => {
-    expect(takeNextCourse(grouped, 1).semesters).toEqual([['A', 'B'], ['C', 'D', 'E']]);
+    expect(takeNextCourse(grouped, 1).semesters).toEqual([
+      ['A', 'B'],
+      ['C', 'D', 'E'],
+    ]);
     expect(takeNextCourse(plan(['A'], ['B']), 0).semesters).toEqual([['A', 'B']]);
   });
 
@@ -201,7 +218,10 @@ describe('moveBoundary', () => {
   });
 
   it('absorbs part of a larger following semester', () => {
-    expect(moveBoundary(plan(['A'], ['B', 'C', 'D']), 0, 2).semesters).toEqual([['A', 'B'], ['C', 'D']]);
+    expect(moveBoundary(plan(['A'], ['B', 'C', 'D']), 0, 2).semesters).toEqual([
+      ['A', 'B'],
+      ['C', 'D'],
+    ]);
   });
 
   it('pushes courses into the next semester when the end is dragged up', () => {
@@ -217,7 +237,10 @@ describe('moveBoundary', () => {
   });
 
   it('splits off a new semester when the last end is dragged up', () => {
-    expect(moveBoundary(plan(['A', 'B', 'C', 'D']), 0, 2).semesters).toEqual([['A', 'B'], ['C', 'D']]);
+    expect(moveBoundary(plan(['A', 'B', 'C', 'D']), 0, 2).semesters).toEqual([
+      ['A', 'B'],
+      ['C', 'D'],
+    ]);
   });
 
   it('drops empty semesters it passes over', () => {
@@ -249,7 +272,14 @@ describe('validPlan', () => {
   });
 
   it('removes duplicate courses', () => {
-    expect(validPlan({ semesters: [['A', 'B'], ['B', 'C']] })).toEqual(plan(['A', 'B'], ['C']));
+    expect(
+      validPlan({
+        semesters: [
+          ['A', 'B'],
+          ['B', 'C'],
+        ],
+      }),
+    ).toEqual(plan(['A', 'B'], ['C']));
   });
 
   it('converts the earlier order-and-breaks format', () => {
@@ -260,7 +290,11 @@ describe('validPlan', () => {
 
 describe('planFromLegacySemesters', () => {
   it('orders semesters numerically and keeps their grouping', () => {
-    expect(planFromLegacySemesters({ 10: ['E'], 0: ['A', 'B'], 2: ['C', 'D'] }).semesters).toEqual([['A', 'B'], ['C', 'D'], ['E']]);
+    expect(planFromLegacySemesters({ 10: ['E'], 0: ['A', 'B'], 2: ['C', 'D'] }).semesters).toEqual([
+      ['A', 'B'],
+      ['C', 'D'],
+      ['E'],
+    ]);
   });
 
   it('skips empty semesters', () => {
