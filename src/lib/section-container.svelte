@@ -1,27 +1,12 @@
 <script>
-  import { trackUrls, trackSlugs } from './icon.js';
-  import TrackIcon from './track-icon.svelte';
+  import { trackSlugs } from './icon.js';
 
   let { name, children } = $props();
-
-  let url = $derived(trackUrls[name]);
 </script>
 
 <section class="section" data-track={trackSlugs[name]}>
   <h2 class="heading">
-    <span class="title">
-      <svelte:element
-        this={url ? 'a' : 'span'}
-        class="icon"
-        href={url}
-        target={url ? '_blank' : undefined}
-        rel={url ? 'noopener noreferrer' : undefined}
-        aria-label={url ? `Open the ${name} specialization page` : undefined}
-      >
-        <TrackIcon {name} />
-      </svelte:element>
-      {name}
-    </span>
+    <span class="title">{name}</span>
   </h2>
   <div class="content">
     {@render children?.()}
@@ -46,22 +31,7 @@
   }
 
   .title {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-sm);
     color: var(--track-title);
-  }
-
-  .icon {
-    --track-icon-size: 1.5rem;
-
-    display: flex;
-    margin-right: var(--spacing-xs);
-  }
-
-  a.icon:hover,
-  a.icon:focus-visible {
-    opacity: 0.7;
   }
 
   .content {

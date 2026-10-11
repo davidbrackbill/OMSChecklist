@@ -201,13 +201,15 @@
     position: relative;
     display: flex;
     align-items: center;
-    opacity: 0.7;
+    opacity: var(--idle-tab-opacity);
+    filter: var(--idle-tab-filter);
   }
 
   .tab-button:hover,
   .tab-button:focus-visible,
   .tab-button[data-active='true'] {
     opacity: 1;
+    filter: none;
   }
 
   .controls {

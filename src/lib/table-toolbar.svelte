@@ -48,7 +48,7 @@
     {:else}
       <div class="has-tooltip">
         <button
-          class="{chip.chip} icon-chip danger"
+          class="{chip.chip} icon-chip"
           onclick={() => (isConfirmingClear = true)}
           disabled={app.activeCourses.size === 0}
           aria-label="Clear courses"
@@ -127,10 +127,6 @@
 
   .icon-chip:hover {
     color: var(--text);
-  }
-
-  .icon-chip.danger:hover:not(:disabled) {
-    background: var(--danger-wash);
   }
 
   .icon-chip:disabled {

@@ -12,7 +12,6 @@
   --border-strong: rgb(156 163 175);
   --border-contrast: rgb(0 0 0);
   --focus-ring: rgb(59 130 246);
-  --danger-wash: rgb(254 202 202);
   --danger-surface: rgb(185 28 28);
   --danger-text: rgb(255 255 255);
   --tooltip-surface: rgb(17 24 39);
@@ -44,6 +43,9 @@
   --tint-mix: 8%;
   --wash-mix: 16%;
   --chip-mix: 16%;
+
+  --idle-tab-opacity: 0.45;
+  --idle-tab-filter: grayscale(1);
 
   --spacing-xs: 0.25rem;
   --spacing-sm: 0.5rem;
@@ -77,7 +79,6 @@
   --border-contrast: rgb(255 255 255 / 0.7);
   --table-header-border: var(--border-strong);
   --focus-ring: rgb(96 165 250);
-  --danger-wash: rgb(110 40 40);
   --danger-surface: rgb(153 27 27);
   --danger-text: rgb(254 226 226);
   --tooltip-surface: rgb(48 54 64);
