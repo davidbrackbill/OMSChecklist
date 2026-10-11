@@ -1,3 +1,4 @@
+import { SvelteSet } from 'svelte/reactivity';
 import { specs, course_codes } from './data.js';
 import { getFromStorage, setToStorage, removeFromStorage, STORAGE_KEYS, LEGACY_STORAGE_KEYS } from './storage.js';
 import {
@@ -64,7 +65,7 @@ class AppState {
   }
 
   toggleCourse(code) {
-    const next = new Set(this.activeCourses);
+    const next = new SvelteSet(this.activeCourses);
     next.has(code) ? next.delete(code) : next.add(code);
     this.#setCourses(next);
   }

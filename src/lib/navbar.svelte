@@ -31,14 +31,14 @@
 <svelte:window onclick={closeLinksOnOutsideClick} />
 
 <svelte:head>
-  {#each Object.values(trackIcons).filter((image) => !isMaskIcon(image)) as image}
+  {#each Object.values(trackIcons).filter((image) => !isMaskIcon(image)) as image (image)}
     <link rel="preload" href={image} as="image" type="image/webp" />
   {/each}
 </svelte:head>
 
 <header class="navbar">
   <nav class="tabs">
-    {#each trackNames as name}
+    {#each trackNames as name (name)}
       <div class="has-tooltip">
         <button
           class="tab-button"
@@ -105,7 +105,7 @@
       </div>
       {#if linksOpen}
         <ul class="menu">
-          {#each USEFUL_LINKS as link}
+          {#each USEFUL_LINKS as link (link.url)}
             <li>
               <a href={link.url} target="_blank" rel="noopener noreferrer">
                 {link.name}

@@ -52,7 +52,7 @@
   <table>
     <thead>
       <tr>
-        {#each COLUMNS as column}
+        {#each COLUMNS as column (column.key)}
           <th
             data-column={column.key}
             data-numeric={column.numeric}
@@ -71,7 +71,7 @@
     <tbody>
       {#each visibleCourses as course (course.id)}
         <tr data-selected={app.activeCourses.has(course.id)}>
-          {#each DATA_COLUMNS as column, index}
+          {#each DATA_COLUMNS as column, index (column.key)}
             <td data-column={column.key} data-numeric={column.numeric} title={formatValue(course[column.key])}>
               {#if index === 0}
                 <button

@@ -28,7 +28,7 @@
   </div>
   <div class="{styles.bucket} box">
     <button class="filter" aria-label="Show only {req} courses" onclick={() => app.toggleRows(track, req)}></button>
-    {#each listed || [] as course}
+    {#each listed || [] as course (course)}
       <button class="{styles.item} entry" onclick={() => app.toggleCourse(course)}>
         {courses[course]?.name || course}
       </button>
