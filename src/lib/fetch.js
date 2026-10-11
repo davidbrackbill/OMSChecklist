@@ -87,14 +87,17 @@ function joinNextTextChunks(html) {
     .join('');
 }
 
-export async function getCentral() {
-  const html = await fetchSuccessfully(OMSCENTRAL_URL).then(response => response.text());
-
+export function parseCentralHtml(html) {
   const courses = extractJsonArrayAfterKey(joinNextTextChunks(html), OMSCENTRAL_COURSES_KEY);
   if (!Array.isArray(courses))
     throw new Error('Failed to find the courses array in the OMSCentral payload');
 
   return courses;
+}
+
+export async function getCentral() {
+  const html = await fetchSuccessfully(OMSCENTRAL_URL).then(response => response.text());
+  return parseCentralHtml(html);
 }
 
 export function parseHub({ stats, courses }) {
