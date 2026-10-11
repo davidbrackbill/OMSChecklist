@@ -186,17 +186,6 @@
         opacity: 0.7;
     }
 
-    .tab-button[data-active="true"]::after {
-        content: "";
-        position: absolute;
-        right: 0;
-        bottom: calc(-1 * var(--spacing-xs));
-        left: 0;
-        height: 2px;
-        border-radius: 1px;
-        background: var(--text);
-    }
-
     .tab-button:hover,
     .tab-button:focus-visible,
     .tab-button[data-active="true"] {
