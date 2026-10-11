@@ -98,6 +98,14 @@
     }
 
     .box {
+        border-color: var(--bucket-border, var(--track-accent));
+    }
+
+    .box:hover {
+        border-color: var(--track-accent);
+    }
+
+    .requirement[data-active="true"] .box {
         border-color: var(--track-accent);
     }
 

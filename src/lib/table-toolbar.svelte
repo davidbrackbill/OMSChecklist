@@ -143,11 +143,11 @@
     }
 
     .filter {
-        background: var(--track-wash);
+        background: var(--track-chip);
     }
 
     .filter:hover {
-        background: var(--track-wash);
+        background: var(--track-chip);
         filter: brightness(0.95);
     }
 

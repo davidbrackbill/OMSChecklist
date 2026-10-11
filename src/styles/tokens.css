@@ -42,6 +42,7 @@
     --accent-max-lightness: 32%;
     --tint-mix: 8%;
     --wash-mix: 16%;
+    --chip-mix: 16%;
 
     --spacing-xs: 0.25rem;
     --spacing-sm: 0.5rem;
@@ -89,6 +90,8 @@
 
     --accent-min-lightness: 66%;
     --accent-max-lightness: 100%;
+    --bucket-border: var(--border-strong);
+    --chip-mix: 30%;
     --tint-override: var(--surface-sunken);
     --wash-override: var(--surface-hover);
 }
@@ -97,6 +100,7 @@
     --track-accent: hsl(var(--track-hue) var(--track-saturation) clamp(var(--accent-min-lightness), var(--track-lightness), var(--accent-max-lightness)));
     --track-title: hsl(var(--track-hue) min(100%, calc(var(--track-saturation) + var(--title-saturation-boost))) clamp(var(--accent-min-lightness), var(--track-lightness), var(--accent-max-lightness)));
     --track-tint: var(--tint-override, color-mix(in srgb, var(--track-accent) var(--tint-mix), var(--card-surface)));
+    --track-chip: color-mix(in srgb, var(--track-accent) var(--chip-mix), var(--card-surface));
     --track-wash: var(--wash-override, color-mix(in srgb, var(--track-accent) var(--wash-mix), var(--card-surface)));
 }
 
