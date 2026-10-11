@@ -1,18 +1,8 @@
 <script>
     import { courses } from "./data.js";
     import { compareNullsLast } from "./stats.js";
-    import {
-        activeCourses,
-        toggleCourse,
-        activeRows,
-        getFromStorage,
-        setToStorage,
-        activeReq,
-        activeTrack,
-        isSemestersView,
-        clearCourses,
-        STORAGE_KEYS,
-    } from "./state.js";
+    import { app } from "./state.svelte.js";
+    import { getFromStorage, setToStorage, STORAGE_KEYS } from "./storage.js";
     import { trackSlugs, SEMESTERS_VIEW } from "./icon.js";
     import { reviewUrl } from "./urls.js";
     import { exportPlan } from "./export.js";
@@ -37,13 +27,13 @@
     let isConfirmingClear = $state(false);
 
     let activeSlug = $derived(
-        trackSlugs[$activeReq.track]
-            ?? trackSlugs[$isSemestersView ? SEMESTERS_VIEW : $activeTrack]
+        trackSlugs[app.activeReq.track]
+            ?? trackSlugs[app.isSemestersView ? SEMESTERS_VIEW : app.activeTrack]
             ?? trackSlugs[SEMESTERS_VIEW],
     );
 
     function confirmClear() {
-        clearCourses();
+        app.clearCourses();
         isConfirmingClear = false;
     }
 
@@ -59,7 +49,7 @@
     let visibleCourses = $derived.by(() => {
         const query = searchQuery.trim().toLowerCase();
         return Object.values(courses)
-            .filter((course) => $activeRows.has(course.id))
+            .filter((course) => app.activeRows.has(course.id))
             .filter((course) => !query || matchesQuery(course, query))
             .sort((a, b) =>
                 compareNullsLast(a[sortColumn], b[sortColumn], sortDirection),
@@ -87,7 +77,6 @@
             ? value.toFixed(DECIMAL_PLACES)
             : (value ?? MISSING_VALUE);
 
-    const clearFilter = () => activeReq.set({});
 </script>
 
 <svelte:window onkeydown={cancelClearOnEscape} />
@@ -95,9 +84,9 @@
 <div class="table-view" data-track={activeSlug}>
     {#if isTableShown}
         <div class="toolbar">
-            {#if $activeReq.track}
-                <button class="chip filter" onclick={clearFilter} title="Clear filter">
-                    {$activeReq.track}: {$activeReq.req}
+            {#if app.activeReq.track}
+                <button class="chip filter" onclick={() => app.clearFilter()} title="Clear filter">
+                    {app.activeReq.track}: {app.activeReq.req}
                     <span class="dismiss">✕</span>
                 </button>
             {/if}
@@ -112,7 +101,7 @@
                 </button>
                 {#if isConfirmingClear}
                     <div class="confirm" role="alertdialog" aria-label="Confirm clearing courses">
-                        <span class="confirm-text">Clear {$activeCourses.size} {$activeCourses.size === 1 ? "course" : "courses"}?</span>
+                        <span class="confirm-text">Clear {app.activeCourses.size} {app.activeCourses.size === 1 ? "course" : "courses"}?</span>
                         <button class="chip confirm-yes" onclick={confirmClear}>Clear</button>
                         <button class="chip" onclick={() => (isConfirmingClear = false)}>Cancel</button>
                     </div>
@@ -121,7 +110,7 @@
                         <button
                             class="chip icon-chip danger"
                             onclick={() => (isConfirmingClear = true)}
-                            disabled={$activeCourses.size === 0}
+                            disabled={app.activeCourses.size === 0}
                             aria-label="Clear courses"
                         >
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -138,7 +127,7 @@
                 <div class="export has-tooltip">
                     <button
                         class="chip icon-chip"
-                        onclick={() => exportPlan($activeTrack, $activeCourses)}
+                        onclick={() => exportPlan(app.activeTrack, app.activeCourses)}
                         aria-label="Export currently shown tabs as JSON"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -178,7 +167,7 @@
                 </thead>
                 <tbody>
                     {#each visibleCourses as course (course.id)}
-                        <tr data-selected={$activeCourses.has(course.id)}>
+                        <tr data-selected={app.activeCourses.has(course.id)}>
                             {#each DATA_COLUMNS as column, index}
                                 <td
                                     data-column={column.key}
@@ -188,8 +177,8 @@
                                     {#if index === 0}
                                         <button
                                             class="row-toggle"
-                                            aria-pressed={$activeCourses.has(course.id)}
-                                            onclick={() => toggleCourse(course.id)}
+                                            aria-pressed={app.activeCourses.has(course.id)}
+                                            onclick={() => app.toggleCourse(course.id)}
                                         >
                                             {formatValue(course[column.key])}
                                         </button>

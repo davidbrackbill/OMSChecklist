@@ -1,5 +1,5 @@
 <script>
-    import { toggleCourse, toggleRows, activeReq } from "./state.js";
+    import { app } from "./state.svelte.js";
     import { courses } from "./data.js";
     import { trackSlugs } from "./icon.js";
     import Tooltip from "./tooltip.svelte";
@@ -12,7 +12,7 @@
         isCompleted ? "✓" : `(${listed?.length || 0}/${count})`,
     );
     let isActive = $derived(
-        $activeReq?.track === track && $activeReq?.req === req,
+        app.activeReq.track === track && app.activeReq.req === req,
     );
 </script>
 
@@ -23,7 +23,7 @@
     data-active={isActive}
 >
     <div class="heading">
-        <button class="title" onclick={() => toggleRows(track, req)}>
+        <button class="title" onclick={() => app.toggleRows(track, req)}>
             {req}&nbsp;{progress}
         </button>
         {#if tooltip}
@@ -39,12 +39,12 @@
         <button
             class="filter"
             aria-label="Show only {req} courses"
-            onclick={() => toggleRows(track, req)}
+            onclick={() => app.toggleRows(track, req)}
         ></button>
         {#each listed || [] as course}
             <button
                 class="{styles.item} entry"
-                onclick={() => toggleCourse(course)}
+                onclick={() => app.toggleCourse(course)}
             >
                 {courses[course]?.name || course}
             </button>

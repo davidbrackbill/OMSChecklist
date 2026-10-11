@@ -1,7 +1,7 @@
 import { courses, specs } from "./data.js";
 import { assignToBuckets } from "./buckets.js";
 import { averageOf, sumOf } from "./stats.js";
-import { getFromStorage, STORAGE_KEYS } from "./state.js";
+import { getFromStorage, STORAGE_KEYS } from "./storage.js";
 
 const TENTHS = 10;
 const JSON_INDENT = 2;

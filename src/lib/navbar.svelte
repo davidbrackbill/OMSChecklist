@@ -1,13 +1,8 @@
 <script>
-    import {
-        activeTrack,
-        isSemestersView,
-        selectTrack,
-        toggleSemestersView,
-    } from "./state.js";
+    import { app } from "./state.svelte.js";
     import { trackIcons, isMaskIcon, SEMESTERS_VIEW } from "./icon.js";
     import TrackIcon from "./track-icon.svelte";
-    import { theme, toggleTheme, THEMES } from "./theme.js";
+    import { theme } from "./theme.svelte.js";
     import { dataUpdatedAt } from "./data.js";
     import Tooltip from "./tooltip.svelte";
 
@@ -24,7 +19,6 @@
     const DATA_SOURCES_NOTE = "Aggregates OMSHub and OMSCentral";
 
     let linksOpen = $state(false);
-    let isDark = $derived($theme === THEMES.dark);
     let updatedOn = $derived(
         new Date(dataUpdatedAt).toLocaleDateString(undefined, { timeZone: "UTC" }),
     );
@@ -51,10 +45,10 @@
                 <button
                     class="tab-button"
                     data-spec={name}
-                    data-active={!$isSemestersView && $activeTrack === name}
+                    data-active={!app.isSemestersView && app.activeTrack === name}
                     aria-label={name}
-                    aria-pressed={!$isSemestersView && $activeTrack === name}
-                    onclick={() => selectTrack(name)}
+                    aria-pressed={!app.isSemestersView && app.activeTrack === name}
+                    onclick={() => app.selectTrack(name)}
                 >
                     <TrackIcon {name} />
                 </button>
@@ -66,10 +60,10 @@
             <button
                 class="tab-button"
                 data-spec={SEMESTERS_VIEW}
-                data-active={$isSemestersView}
+                data-active={app.isSemestersView}
                 aria-label="Semesters"
-                aria-pressed={$isSemestersView}
-                onclick={toggleSemestersView}
+                aria-pressed={app.isSemestersView}
+                onclick={() => app.toggleSemestersView()}
             >
                 <TrackIcon name={SEMESTERS_VIEW} />
             </button>
@@ -130,10 +124,10 @@
         <div class="has-tooltip">
             <button
                 class="icon-button"
-                onclick={toggleTheme}
-                aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+                onclick={() => theme.toggle()}
+                aria-label={theme.isDark ? "Switch to light theme" : "Switch to dark theme"}
             >
-                {#if isDark}
+                {#if theme.isDark}
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="4"></circle>
                         <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
@@ -144,7 +138,7 @@
                     </svg>
                 {/if}
             </button>
-            <Tooltip text={isDark ? "Light theme" : "Dark theme"} position="bottom-right" />
+            <Tooltip text={theme.isDark ? "Light theme" : "Dark theme"} position="bottom-right" />
         </div>
     </div>
 </header>

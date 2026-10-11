@@ -1,11 +1,6 @@
 <script>
-    import {
-        activeTrack,
-        isSemestersView,
-        getFromStorage,
-        setToStorage,
-        STORAGE_KEYS,
-    } from "./lib/state.js";
+    import { app } from "./lib/state.svelte.js";
+    import { getFromStorage, setToStorage, STORAGE_KEYS } from "./lib/storage.js";
     import { createPanelResizer } from "./lib/resize.js";
     import Navbar from "./lib/navbar.svelte";
     import Track from "./lib/track.svelte";
@@ -35,10 +30,10 @@
 
     <main class="layout" style="--left-panel: {leftPanelWidth}%">
         <section class="courses">
-            {#if $isSemestersView}
+            {#if app.isSemestersView}
                 <Semesters />
-            {:else if $activeTrack}
-                <Track track={$activeTrack} />
+            {:else if app.activeTrack}
+                <Track track={app.activeTrack} />
             {:else}
                 <div class="welcome">
                     <h1>Welcome to OMSCS Checklist</h1>

@@ -10,83 +10,117 @@ const createLocalStorageStub = (initial = {}) => {
   };
 };
 
-const loadState = async (storedValues = {}) => {
+const loadApp = async (storedValues = {}) => {
   const storage = createLocalStorageStub(
     Object.fromEntries(Object.entries(storedValues).map(([key, value]) => [key, JSON.stringify(value)]))
   );
   vi.stubGlobal('localStorage', storage);
   vi.resetModules();
-  const state = await import('../src/lib/state.js');
-  return { ...state, storage };
+  const { app } = await import('../src/lib/state.svelte.js');
+  const { course_codes, specs } = await import('../src/lib/data.js');
+  return { app, storage, course_codes, specs };
 };
 
-const valueOf = async (store) => (await import('svelte/store')).get(store);
+const storedValue = (storage, key) => JSON.parse(storage.entries.get(key));
 
-describe('state', () => {
+describe('app state', () => {
   beforeEach(() => {
     vi.unstubAllGlobals();
   });
 
   it('starts with no track and the tracks view', async () => {
-    const { activeTrack, isSemestersView } = await loadState();
-    expect(await valueOf(activeTrack)).toBeNull();
-    expect(await valueOf(isSemestersView)).toBe(false);
+    const { app } = await loadApp();
+    expect(app.activeTrack).toBeNull();
+    expect(app.isSemestersView).toBe(false);
   });
 
   it('restores a stored track', async () => {
-    const { activeTrack } = await loadState({ activeTrack: 'Robotics' });
-    expect(await valueOf(activeTrack)).toBe('Robotics');
+    const { app } = await loadApp({ activeTrack: 'Robotics' });
+    expect(app.activeTrack).toBe('Robotics');
   });
 
   it('ignores a stored track that no longer exists', async () => {
-    const { activeTrack } = await loadState({ activeTrack: 'Underwater Basket Weaving' });
-    expect(await valueOf(activeTrack)).toBeNull();
+    const { app } = await loadApp({ activeTrack: 'Underwater Basket Weaving' });
+    expect(app.activeTrack).toBeNull();
   });
 
   it('removes legacy tab keys', async () => {
-    const { storage } = await loadState({ activeSections: ['Robotics'], pinnedSections: ['Robotics'] });
+    const { storage } = await loadApp({ activeSections: ['Robotics'], pinnedSections: ['Robotics'] });
     expect(storage.entries.has('activeSections')).toBe(false);
     expect(storage.entries.has('pinnedSections')).toBe(false);
   });
 
-  it('selecting a track leaves the semesters view', async () => {
-    const { activeTrack, isSemestersView, selectTrack } = await loadState({ semestersView: true });
-    selectTrack('Robotics');
-    expect(await valueOf(activeTrack)).toBe('Robotics');
-    expect(await valueOf(isSemestersView)).toBe(false);
+  it('selecting a track leaves the semesters view and persists both', async () => {
+    const { app, storage } = await loadApp({ semestersView: true });
+    app.selectTrack('Robotics');
+    expect(app.activeTrack).toBe('Robotics');
+    expect(app.isSemestersView).toBe(false);
+    expect(storedValue(storage, 'activeTrack')).toBe('Robotics');
+    expect(storedValue(storage, 'semestersView')).toBe(false);
   });
 
   it('toggling semesters keeps the selected track', async () => {
-    const { activeTrack, isSemestersView, selectTrack, toggleSemestersView } = await loadState();
-    selectTrack('Robotics');
-    toggleSemestersView();
-    expect(await valueOf(isSemestersView)).toBe(true);
-    expect(await valueOf(activeTrack)).toBe('Robotics');
-    toggleSemestersView();
-    expect(await valueOf(isSemestersView)).toBe(false);
+    const { app } = await loadApp();
+    app.selectTrack('Robotics');
+    app.toggleSemestersView();
+    expect(app.isSemestersView).toBe(true);
+    expect(app.activeTrack).toBe('Robotics');
+    app.toggleSemestersView();
+    expect(app.isSemestersView).toBe(false);
   });
 
   it('selecting a different track clears the requirement filter', async () => {
-    const { activeReq, selectTrack } = await loadState();
-    activeReq.set({ track: 'Robotics', req: 'Algorithms' });
-    selectTrack('Robotics');
-    expect(await valueOf(activeReq)).toEqual({ track: 'Robotics', req: 'Algorithms' });
-    selectTrack('Machine Learning');
-    expect(await valueOf(activeReq)).toEqual({});
+    const { app } = await loadApp();
+    app.selectTrack('Robotics');
+    app.toggleRows('Robotics', 'Algorithms');
+    expect(app.activeReq).toEqual({ track: 'Robotics', req: 'Algorithms' });
+    app.selectTrack('Robotics');
+    expect(app.activeReq).toEqual({ track: 'Robotics', req: 'Algorithms' });
+    app.selectTrack('Machine Learning');
+    expect(app.activeReq).toEqual({});
+  });
+
+  it('toggling the same requirement twice clears the filter', async () => {
+    const { app } = await loadApp();
+    app.toggleRows('Robotics', 'Algorithms');
+    app.toggleRows('Robotics', 'Algorithms');
+    expect(app.activeReq).toEqual({});
+  });
+
+  it('ignores a stored filter for a requirement that no longer exists', async () => {
+    const { app } = await loadApp({ activeReq: { track: 'Robotics', req: 'Nope' } });
+    expect(app.activeReq).toEqual({});
+  });
+
+  it('shows every course when no filter is set and only the requirement courses otherwise', async () => {
+    const { app, course_codes, specs } = await loadApp();
+    expect(app.activeRows).toBe(course_codes);
+    app.toggleRows('Robotics', 'Algorithms');
+    expect(app.activeRows).toBe(specs.Robotics.Algorithms.courses);
   });
 
   it('drops stored courses that no longer exist', async () => {
-    const { activeCourses } = await loadState({ activeCourses: ['CS-6515', 'CS-0000'] });
-    expect([...(await valueOf(activeCourses))]).toEqual(['CS-6515']);
+    const { app } = await loadApp({ activeCourses: ['CS-6515', 'CS-0000'] });
+    expect([...app.activeCourses]).toEqual(['CS-6515']);
+  });
+
+  it('toggles a course on and off and persists it', async () => {
+    const { app, storage } = await loadApp();
+    app.toggleCourse('CS-6515');
+    expect(app.activeCourses.has('CS-6515')).toBe(true);
+    expect(storedValue(storage, 'activeCourses')).toEqual(['CS-6515']);
+    app.toggleCourse('CS-6515');
+    expect(app.activeCourses.size).toBe(0);
+    expect(storedValue(storage, 'activeCourses')).toEqual([]);
   });
 
   it('clears courses and the semester placement', async () => {
-    const { activeCourses, clearCourses, storage } = await loadState({
+    const { app, storage } = await loadApp({
       activeCourses: ['CS-6515'],
       pinnedSemesters: { 0: ['CS-6515'] },
     });
-    clearCourses();
-    expect((await valueOf(activeCourses)).size).toBe(0);
+    app.clearCourses();
+    expect(app.activeCourses.size).toBe(0);
     expect(storage.entries.has('pinnedSemesters')).toBe(false);
   });
 });

@@ -1,7 +1,8 @@
 <script>
     import Semester from "./semester.svelte";
     import SectionContainer from "./section-container.svelte";
-    import { activeCourses, getFromStorage, setToStorage, STORAGE_KEYS } from "./state.js";
+    import { app } from "./state.svelte.js";
+    import { getFromStorage, setToStorage, STORAGE_KEYS } from "./storage.js";
     import { dndzone } from "svelte-dnd-action";
 
     const maxSemesters = 20;
@@ -79,7 +80,7 @@
     $effect(() => {
         setToStorage(STORAGE_KEYS.pinnedSemesters, pinned);
     });
-    let semesters = $derived(updateSemesters($activeCourses, pinned));
+    let semesters = $derived(updateSemesters(app.activeCourses, pinned));
     let active = $derived(semesters.filter((a) => a.length));
 </script>
 
