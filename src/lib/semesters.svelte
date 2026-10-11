@@ -111,7 +111,7 @@
     <p class="empty">Select courses in the table to build your plan.</p>
   {:else}
     <div class="plan">
-      <p class="hint">Drag semesters around to plan out your optimal class schedule.</p>
+      <p class="hint">Drag semesters and courses around to find your optimal schedule.</p>
       <div class="layout">
         <ol class="courses" bind:this={listElement}>
           {#each rows as row (rowKey(row))}

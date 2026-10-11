@@ -19,6 +19,7 @@
   const DATA_SOURCES_NOTE = 'Aggregates OMSHub and OMSCentral';
 
   let linksOpen = $state(false);
+  let dismissedTooltip = $state(null);
   let updatedOn = $derived(new Date(dataUpdatedAt).toLocaleDateString(undefined, { timeZone: 'UTC' }));
 
   function closeLinksOnOutsideClick(event) {
@@ -39,14 +40,21 @@
 <header class="navbar">
   <nav class="tabs">
     {#each trackNames as name (name)}
-      <div class="has-tooltip">
+      <div
+        class="has-tooltip"
+        class:dismissed={dismissedTooltip === name}
+        onpointerleave={() => (dismissedTooltip = null)}
+      >
         <button
           class="tab-button"
           data-spec={name}
           data-active={!app.isSemestersView && app.activeTrack === name}
           aria-label={name}
           aria-pressed={!app.isSemestersView && app.activeTrack === name}
-          onclick={() => app.selectTrack(name)}
+          onclick={() => {
+            dismissedTooltip = name;
+            app.selectTrack(name);
+          }}
         >
           <TrackIcon {name} />
         </button>
@@ -54,14 +62,21 @@
       </div>
     {/each}
 
-    <div class="semesters-toggle has-tooltip">
+    <div
+      class="semesters-toggle has-tooltip"
+      class:dismissed={dismissedTooltip === SEMESTERS_VIEW}
+      onpointerleave={() => (dismissedTooltip = null)}
+    >
       <button
         class="tab-button"
         data-spec={SEMESTERS_VIEW}
         data-active={app.isSemestersView}
         aria-label="Semesters"
         aria-pressed={app.isSemestersView}
-        onclick={() => app.toggleSemestersView()}
+        onclick={() => {
+          dismissedTooltip = SEMESTERS_VIEW;
+          app.toggleSemestersView();
+        }}
       >
         <TrackIcon name={SEMESTERS_VIEW} />
       </button>
@@ -169,29 +184,38 @@
 
 <style>
   .navbar {
-    --icon-size: 1.25rem;
+    --icon-size: 1.5rem;
     --utility-icon-size: 1rem;
 
     position: relative;
     display: flex;
     align-items: center;
     width: 100%;
-    padding: 0.75rem var(--spacing-md);
+    padding: var(--spacing-sm) var(--spacing-md) 0;
     background: var(--color-sidebar-bg);
-    box-shadow: var(--shadow-navbar);
+    border-bottom: 1px solid var(--border);
     z-index: var(--z-navbar);
   }
 
   .tabs {
     display: flex;
     flex: 1;
-    align-items: center;
+    align-self: stretch;
+    align-items: stretch;
     justify-content: center;
-    gap: var(--spacing-sm);
+    gap: var(--spacing-xs);
+  }
+
+  .tabs > div {
+    display: flex;
   }
 
   .semesters-toggle {
     margin-left: var(--spacing-lg);
+  }
+
+  .has-tooltip.dismissed > :global(.tooltip) {
+    display: none;
   }
 
   .tab-button {
@@ -201,8 +225,19 @@
     position: relative;
     display: flex;
     align-items: center;
+    justify-content: center;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border: 1px solid var(--border);
+    border-bottom: none;
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: var(--tab-surface);
     opacity: var(--idle-tab-opacity);
     filter: var(--idle-tab-filter);
+  }
+
+  .tab-button[data-active='true'] {
+    margin-bottom: -1px;
+    background: var(--tab-active-surface);
   }
 
   .tab-button:hover,
@@ -284,13 +319,13 @@
 
   @media (min-width: 1024px) {
     .navbar {
-      --icon-size: 1.5rem;
+      --icon-size: 1.75rem;
     }
 
     .tabs {
       flex: none;
       justify-content: flex-start;
-      gap: var(--spacing-md);
+      gap: var(--spacing-xs);
       margin: 0 var(--spacing-xl) 0 7rem;
     }
 

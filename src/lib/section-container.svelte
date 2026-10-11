@@ -31,7 +31,7 @@
   }
 
   .title {
-    color: var(--track-title);
+    color: var(--track-accent);
   }
 
   .content {

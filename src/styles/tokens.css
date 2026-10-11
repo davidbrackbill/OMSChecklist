@@ -18,6 +18,8 @@
   --tooltip-text: rgb(255 255 255);
 
   --card-surface: var(--surface);
+  --tab-surface: var(--color-sidebar-bg);
+  --tab-active-surface: var(--surface);
   --table-header-border: var(--border-contrast);
 
   --font-sans:
@@ -35,7 +37,6 @@
 
   --shadow-raised: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
   --shadow-drop-target: 0 8px 25px -5px rgb(0 0 0 / 0.3), 0 8px 10px -6px rgb(0 0 0 / 0.3);
-  --shadow-navbar: 0 4px 3px rgb(0 0 0 / 0.07), 0 2px 2px rgb(0 0 0 / 0.06);
 
   --title-saturation-boost: 20%;
   --accent-min-lightness: 0%;
@@ -71,6 +72,8 @@
   --surface-sunken: rgb(30 34 41);
   --surface-hover: rgb(40 45 54);
   --card-surface: var(--surface-raised);
+  --tab-surface: var(--color-sidebar-bg);
+  --tab-active-surface: var(--surface);
   --text: rgb(230 233 238);
   --text-muted: rgb(160 168 179);
   --text-faint: rgb(118 126 138);
@@ -88,7 +91,6 @@
 
   --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.5);
   --shadow-drop-target: 0 8px 25px -5px rgb(0 0 0 / 0.7), 0 8px 10px -6px rgb(0 0 0 / 0.7);
-  --shadow-navbar: 0 1px 0 rgb(255 255 255 / 0.06);
 
   --accent-min-lightness: 66%;
   --accent-max-lightness: 100%;
