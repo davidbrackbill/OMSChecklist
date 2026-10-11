@@ -27,8 +27,8 @@
             {req}&nbsp;{progress}
         </button>
         {#if tooltip}
-            <span class="info has-tooltip" tabindex="0" role="note">
-                i
+            <span class="info-wrap has-tooltip">
+                <button class="info" aria-label="About {req}">i</button>
                 <Tooltip multiline={true}>
                     <div class="tooltip-body">{tooltip}</div>
                 </Tooltip>
@@ -68,6 +68,10 @@
         gap: var(--spacing-xs);
         padding: var(--spacing-xs) 0 var(--spacing-sm);
         font-size: var(--text-md);
+    }
+
+    .info-wrap {
+        display: inline-flex;
     }
 
     .info {

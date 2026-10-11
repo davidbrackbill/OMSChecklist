@@ -23,7 +23,7 @@
     }
 
     :global(.has-tooltip:hover) > .tooltip,
-    :global(.has-tooltip:focus-visible) > .tooltip {
+    :global(.has-tooltip:focus-within) > .tooltip {
         opacity: 1;
     }
 
