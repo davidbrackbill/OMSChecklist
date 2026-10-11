@@ -5,6 +5,7 @@
     import { dndzone } from "svelte-dnd-action";
 
     const maxSemesters = 20;
+    const NO_ANIMATION_MS = 0;
 
     let pinned = $state(getFromStorage(STORAGE_KEYS.pinnedSemesters, {}));
 
@@ -102,7 +103,7 @@
         tabindex="0"
         use:dndzone={{
             items: [],
-            flipDurationMs: 100,
+            flipDurationMs: NO_ANIMATION_MS,
             dropTargetStyle: { "box-shadow": "var(--shadow-drop-target)" },
         }}
         onconsider={dndConsider}
@@ -130,7 +131,6 @@
         border-radius: 0.25rem;
         background: var(--surface-sunken);
         cursor: pointer;
-        transition: background-color 0.15s;
     }
 
     .add:hover {

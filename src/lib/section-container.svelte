@@ -77,7 +77,6 @@
         align-items: center;
         gap: var(--spacing-sm);
         color: var(--track-accent);
-        transition: opacity 0.15s;
     }
 
     .title:hover {
@@ -106,7 +105,6 @@
         display: flex;
         color: var(--text-muted);
         opacity: 0;
-        transition: opacity 0.15s;
     }
 
     .heading:hover .link,

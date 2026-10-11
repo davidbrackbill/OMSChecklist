@@ -39,7 +39,6 @@
         background: var(--surface);
         color: var(--text);
         font: inherit;
-        transition: box-shadow 0.15s;
     }
 
     input::placeholder {

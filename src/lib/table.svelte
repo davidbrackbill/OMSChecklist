@@ -216,7 +216,6 @@
         font-size: var(--text-xs);
         font-weight: var(--weight-medium);
         white-space: nowrap;
-        transition: background-color 0.15s;
     }
 
     .chip:hover {
@@ -310,7 +309,6 @@
         background: currentColor;
         mask: url("/arrow.svg") center / contain no-repeat;
         opacity: 0;
-        transition: opacity 0.2s;
     }
 
     .arrow[data-direction="desc"] {

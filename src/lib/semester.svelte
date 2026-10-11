@@ -1,12 +1,11 @@
 <script>
     import { courses } from "./data.js";
-    import { flip } from "svelte/animate";
     import { dndzone } from "svelte-dnd-action";
     import { averageOf, sumOf } from "./stats.js";
     import Tooltip from "./tooltip.svelte";
     import styles from "../styles/bucket.module.css";
 
-    const FLIP_DURATION_MS = 100;
+    const NO_ANIMATION_MS = 0;
     const DROP_TARGET_STYLE = { "box-shadow": "var(--shadow-drop-target)" };
     const MISSING_STAT = "-";
     const WORKLOAD_EMOJIS = [[11, "💨"], [17, "⌚"], [25, "⌛"]];
@@ -52,17 +51,14 @@
             class="{styles.bucket} box"
             use:dndzone={{
                 items,
-                flipDurationMs: FLIP_DURATION_MS,
+                flipDurationMs: NO_ANIMATION_MS,
                 dropTargetStyle: DROP_TARGET_STYLE,
             }}
             onconsider={dndConsider}
             onfinalize={dndFinalize}
         >
             {#each items as item (item.id)}
-                <div
-                    class="{styles.item} entry"
-                    animate:flip={{ duration: FLIP_DURATION_MS }}
-                >
+                <div class="{styles.item} entry">
                     {courses[item.code].name}
                 </div>
             {/each}

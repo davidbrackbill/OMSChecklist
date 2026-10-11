@@ -178,7 +178,6 @@
         border-radius: var(--spacing-xs);
         font-size: var(--text-xs);
         opacity: 0.7;
-        transition: background-color 0.15s, opacity 0.15s;
     }
 
     .clear:hover {
@@ -195,7 +194,6 @@
         display: flex;
         align-items: center;
         opacity: 0.7;
-        transition: opacity 0.15s;
     }
 
     .tab-button:hover,
@@ -207,7 +205,6 @@
         width: var(--icon-size);
         height: var(--icon-size);
         object-fit: contain;
-        transition: width 0.2s, height 0.2s;
     }
 
     .tab-button:hover img,
@@ -250,7 +247,6 @@
         display: flex;
         align-items: center;
         color: var(--text-faint);
-        transition: color 0.15s;
     }
 
     .icon-button:hover {

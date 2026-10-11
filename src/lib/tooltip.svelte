@@ -38,7 +38,6 @@
         line-height: 1rem;
         white-space: nowrap;
         opacity: 0;
-        transition: opacity 0.2s;
         pointer-events: none;
         z-index: var(--z-tooltip);
     }
