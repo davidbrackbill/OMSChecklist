@@ -67,8 +67,8 @@
         justify-content: center;
         gap: var(--spacing-sm);
         margin: 0 0 var(--spacing-sm);
-        font-size: 1.5rem;
-        font-weight: 500;
+        font-size: var(--text-xl);
+        font-weight: var(--weight-medium);
         line-height: 2rem;
     }
 
@@ -99,7 +99,7 @@
         position: absolute;
         top: calc(-1 * var(--spacing-xs));
         right: calc(-1 * var(--spacing-xs));
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 
     .link {

@@ -16,13 +16,27 @@
     --tooltip-surface: rgb(17 24 39);
     --tooltip-text: rgb(255 255 255);
 
+    --card-surface: var(--surface);
+    --table-header-border: var(--border-contrast);
+
+    --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-md: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.5rem;
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-semibold: 600;
+
     --shadow-raised: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
     --shadow-drop-target: 0 8px 25px -5px rgb(0 0 0 / 0.3), 0 8px 10px -6px rgb(0 0 0 / 0.3);
     --shadow-navbar: 0 4px 3px rgb(0 0 0 / 0.07), 0 2px 2px rgb(0 0 0 / 0.06);
 
     --accent-min-lightness: 0%;
-    --tint-lightness: 95%;
-    --wash-lightness: 90%;
+    --accent-max-lightness: 32%;
+    --tint-mix: 8%;
+    --wash-mix: 16%;
 
     --spacing-xs: 0.25rem;
     --spacing-sm: 0.5rem;
@@ -43,34 +57,37 @@
 :root[data-theme="dark"] {
     color-scheme: dark;
 
-    --surface: rgb(18 20 24);
-    --surface-raised: rgb(27 31 38);
-    --surface-sunken: rgb(36 41 49);
-    --surface-hover: rgb(48 54 64);
-    --text: rgb(232 234 237);
-    --text-muted: rgb(170 176 185);
-    --text-faint: rgb(125 133 144);
-    --border: rgb(47 53 62);
-    --border-strong: rgb(84 92 104);
-    --border-contrast: rgb(208 212 218);
+    --surface: rgb(13 15 19);
+    --surface-raised: rgb(22 25 31);
+    --surface-sunken: rgb(30 34 41);
+    --surface-hover: rgb(40 45 54);
+    --card-surface: var(--surface-raised);
+    --text: rgb(230 233 238);
+    --text-muted: rgb(160 168 179);
+    --text-faint: rgb(118 126 138);
+    --border: rgb(255 255 255 / 0.08);
+    --border-strong: rgb(255 255 255 / 0.16);
+    --border-contrast: rgb(255 255 255 / 0.7);
+    --table-header-border: var(--border-strong);
     --focus-ring: rgb(96 165 250);
     --danger-wash: rgb(110 40 40);
-    --tooltip-surface: rgb(54 60 70);
-    --tooltip-text: rgb(232 234 237);
+    --tooltip-surface: rgb(48 54 64);
+    --tooltip-text: rgb(230 233 238);
 
-    --shadow-raised: 0 4px 6px -1px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.5);
+    --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.5);
     --shadow-drop-target: 0 8px 25px -5px rgb(0 0 0 / 0.7), 0 8px 10px -6px rgb(0 0 0 / 0.7);
-    --shadow-navbar: 0 4px 3px rgb(0 0 0 / 0.4), 0 2px 2px rgb(0 0 0 / 0.3);
+    --shadow-navbar: 0 1px 0 rgb(255 255 255 / 0.06);
 
-    --accent-min-lightness: 58%;
-    --tint-lightness: 18%;
-    --wash-lightness: 26%;
+    --accent-min-lightness: 66%;
+    --accent-max-lightness: 100%;
+    --tint-mix: 12%;
+    --wash-mix: 22%;
 }
 
 [data-track] {
-    --track-accent: hsl(var(--track-hue) var(--track-saturation) max(var(--track-lightness), var(--accent-min-lightness)));
-    --track-tint: hsl(var(--track-hue) var(--track-saturation) var(--tint-lightness));
-    --track-wash: hsl(var(--track-hue) var(--track-saturation) var(--wash-lightness));
+    --track-accent: hsl(var(--track-hue) var(--track-saturation) clamp(var(--accent-min-lightness), var(--track-lightness), var(--accent-max-lightness)));
+    --track-tint: color-mix(in srgb, var(--track-accent) var(--tint-mix), var(--card-surface));
+    --track-wash: color-mix(in srgb, var(--track-accent) var(--wash-mix), var(--card-surface));
 }
 
 [data-track="ml"] { --track-hue: 178; --track-saturation: 50%; --track-lightness: 60%; }
@@ -95,9 +112,11 @@
 
 body {
     margin: 0;
+    -webkit-font-smoothing: antialiased;
     background: var(--surface);
     color: var(--text);
-    font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
 }
 
 button {

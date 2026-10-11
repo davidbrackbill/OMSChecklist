@@ -10,7 +10,7 @@
     padding: var(--spacing-sm);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    background: var(--surface);
+    background: var(--card-surface);
     box-shadow: var(--shadow-raised);
 }
 

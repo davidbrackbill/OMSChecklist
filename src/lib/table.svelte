@@ -213,8 +213,8 @@
         border: 1px solid var(--border-strong);
         border-radius: 9999px;
         background: var(--surface-sunken);
-        font-size: 0.75rem;
-        font-weight: 500;
+        font-size: var(--text-xs);
+        font-weight: var(--weight-medium);
         white-space: nowrap;
         transition: background-color 0.15s;
     }
@@ -260,7 +260,7 @@
         border-collapse: separate;
         border-spacing: 0;
         border-radius: var(--radius);
-        background: var(--surface);
+        background: var(--card-surface);
         box-shadow: var(--shadow-raised);
     }
 
@@ -272,23 +272,23 @@
 
     th {
         padding: 0;
-        border-top: 1px solid var(--border-contrast);
-        border-bottom: 1px solid var(--border-contrast);
+        border-top: 1px solid var(--table-header-border);
+        border-bottom: 1px solid var(--table-header-border);
         border-left: 1px solid var(--border-strong);
         border-right: 1px solid var(--border-strong);
         background: var(--track-wash);
-        font-size: 0.875rem;
-        font-weight: 500;
+        font-size: var(--text-sm);
+        font-weight: var(--weight-medium);
         white-space: nowrap;
     }
 
     th:first-child {
-        border-left-color: var(--border-contrast);
+        border-left-color: var(--table-header-border);
         border-top-left-radius: var(--radius);
     }
 
     th:last-child {
-        border-right-color: var(--border-contrast);
+        border-right-color: var(--table-header-border);
         border-top-right-radius: var(--radius);
     }
 
@@ -326,7 +326,7 @@
     }
 
     tbody {
-        font-size: 0.875rem;
+        font-size: var(--text-sm);
     }
 
     tr {
@@ -334,18 +334,18 @@
     }
 
     tbody tr:hover {
-        background: var(--surface-raised);
+        background: var(--surface-sunken);
     }
 
     tr[data-selected="true"] {
-        font-weight: 600;
+        font-weight: var(--weight-semibold);
     }
 
     td {
         max-width: 0;
         padding: var(--spacing-xs) var(--spacing-sm);
         border-right: 1px solid var(--border);
-        border-bottom: 1px solid var(--surface-sunken);
+        border-bottom: 1px solid var(--border);
         overflow: hidden;
         text-overflow: ellipsis;
         vertical-align: top;
@@ -357,6 +357,7 @@
     }
 
     td[data-numeric="true"] {
+        font-variant-numeric: tabular-nums;
         text-align: right;
     }
 
@@ -437,7 +438,7 @@
         }
 
         .chip {
-            font-size: 0.875rem;
+            font-size: var(--text-sm);
             padding: var(--spacing-xs) 0.75rem;
         }
 

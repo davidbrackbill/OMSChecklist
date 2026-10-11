@@ -77,7 +77,7 @@
     @media (max-width: 1023px) {
         input {
             padding-block: var(--spacing-sm);
-            font-size: 0.875rem;
+            font-size: var(--text-sm);
         }
     }
 </style>

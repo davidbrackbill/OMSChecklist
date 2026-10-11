@@ -114,15 +114,15 @@
         border-radius: var(--radius);
         background: var(--surface-raised);
         text-align: center;
-        font-size: 0.875rem;
+        font-size: var(--text-sm);
         color: var(--text-muted);
     }
 
     .welcome h1 {
         margin: 0 0 var(--spacing-md);
         color: var(--text);
-        font-size: 1.125rem;
-        font-weight: 600;
+        font-size: var(--text-lg);
+        font-weight: var(--weight-semibold);
     }
 
     .welcome p {

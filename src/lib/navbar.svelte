@@ -176,7 +176,7 @@
     .clear {
         padding: var(--spacing-xs);
         border-radius: var(--spacing-xs);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
         opacity: 0.7;
         transition: background-color 0.15s, opacity 0.15s;
     }
@@ -220,7 +220,7 @@
         position: absolute;
         top: calc(-1 * var(--spacing-xs));
         right: calc(-1 * var(--spacing-xs));
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 
     .controls {
@@ -238,7 +238,7 @@
 
     .updated {
         color: var(--text-faint);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
         cursor: help;
     }
 
@@ -286,7 +286,7 @@
         display: block;
         padding: var(--spacing-sm) var(--spacing-md);
         color: var(--text);
-        font-size: 0.875rem;
+        font-size: var(--text-sm);
         text-decoration: none;
     }
 

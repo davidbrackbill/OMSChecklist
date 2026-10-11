@@ -139,7 +139,7 @@
 
     .plus {
         color: var(--text-muted);
-        font-size: 1.5rem;
+        font-size: var(--text-xl);
         line-height: 2rem;
     }
 </style>

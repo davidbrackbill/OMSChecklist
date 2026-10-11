@@ -57,7 +57,7 @@
         display: flex;
         flex-direction: column;
         margin-right: var(--spacing-sm);
-        font-size: 0.875rem;
+        font-size: var(--text-sm);
         text-align: center;
     }
 
@@ -67,7 +67,7 @@
         justify-content: center;
         gap: var(--spacing-xs);
         padding: var(--spacing-xs) 0 var(--spacing-sm);
-        font-size: 1rem;
+        font-size: var(--text-md);
     }
 
     .info {
@@ -79,7 +79,7 @@
         border: 1px solid var(--border-strong);
         border-radius: 50%;
         color: var(--text-faint);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
         cursor: default;
     }
 

@@ -89,7 +89,7 @@
         flex-direction: column;
         margin-right: var(--spacing-md);
         margin-bottom: 0.125rem;
-        font-size: 0.875rem;
+        font-size: var(--text-sm);
     }
 
     .box {
@@ -113,7 +113,7 @@
 
     .tooltip-title {
         margin-bottom: var(--spacing-xs);
-        font-weight: 600;
+        font-weight: var(--weight-semibold);
     }
 
     .tooltip-line {
@@ -125,6 +125,6 @@
         align-items: center;
         gap: var(--spacing-xs);
         margin-top: calc(-1 * var(--spacing-xs));
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
     }
 </style>

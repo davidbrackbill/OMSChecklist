@@ -34,7 +34,7 @@
         border-radius: var(--spacing-xs);
         background: var(--tooltip-surface);
         color: var(--tooltip-text);
-        font-size: 0.75rem;
+        font-size: var(--text-xs);
         line-height: 1rem;
         white-space: nowrap;
         opacity: 0;
