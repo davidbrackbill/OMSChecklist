@@ -17,6 +17,7 @@
     import { exportPlan } from "./export.js";
     import { COLUMNS, REVIEWS_COLUMN_KEY, DEFAULT_SORT, isColumnKey } from "./columns.js";
     import SearchBox from "./search-box.svelte";
+    import Tooltip from "./tooltip.svelte";
 
     const SEARCH_PLACEHOLDER = "Search by course, code, or alias";
     const NO_RESULTS_MESSAGE = "No results found";
@@ -91,17 +92,31 @@
                 <button class="chip hide-table" onclick={() => (isTableShown = false)} title="Hide table">
                     Hide Table ↓
                 </button>
-                <button class="chip danger" onclick={clearCourses} title="Clear course selections">
-                    Clear Courses
-                    <span class="dismiss">✕</span>
-                </button>
-                <button
-                    class="chip export"
-                    onclick={() => exportPlan($activeSections, $activeCourses)}
-                    title="Export currently shown tabs as JSON"
-                >
-                    📄 Export as JSON
-                </button>
+                <div class="has-tooltip">
+                    <button class="chip icon-chip danger" onclick={clearCourses} aria-label="Clear courses">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 6h18"></path>
+                            <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                            <line x1="10" y1="11" x2="10" y2="17"></line>
+                            <line x1="14" y1="11" x2="14" y2="17"></line>
+                        </svg>
+                    </button>
+                    <Tooltip text="Clear courses" variant="danger" position="bottom-right" />
+                </div>
+                <div class="export has-tooltip">
+                    <button
+                        class="chip icon-chip"
+                        onclick={() => exportPlan($activeSections, $activeCourses)}
+                        aria-label="Export currently shown tabs as JSON"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"></path>
+                            <path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"></path>
+                        </svg>
+                    </button>
+                    <Tooltip text="Export as JSON" position="bottom-right" />
+                </div>
             </div>
         </div>
 
@@ -222,7 +237,16 @@
         background: var(--surface-hover);
     }
 
-    .chip.danger:hover {
+    .icon-chip {
+        padding: var(--spacing-xs) var(--spacing-sm);
+        color: var(--text-muted);
+    }
+
+    .icon-chip:hover {
+        color: var(--text);
+    }
+
+    .icon-chip.danger:hover {
         background: var(--danger-wash);
     }
 
@@ -432,7 +456,7 @@
         }
 
         .export {
-            display: inline-flex;
+            display: block;
         }
 
         .chip {
