@@ -76,7 +76,7 @@
         display: flex;
         align-items: center;
         gap: var(--spacing-sm);
-        color: var(--track-accent);
+        color: var(--track-title);
     }
 
     .title:hover {

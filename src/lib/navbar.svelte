@@ -153,7 +153,6 @@
 <style>
     .navbar {
         --icon-size: 1.25rem;
-        --icon-size-emphasis: 1.5rem;
 
         position: relative;
         display: flex;
@@ -197,7 +196,8 @@
     }
 
     .tab-button:hover,
-    .tab-button:focus-visible {
+    .tab-button:focus-visible,
+    .tab-button[data-active="true"] {
         opacity: 1;
     }
 
@@ -205,12 +205,6 @@
         width: var(--icon-size);
         height: var(--icon-size);
         object-fit: contain;
-    }
-
-    .tab-button:hover img,
-    .tab-button[data-active="true"] img {
-        width: var(--icon-size-emphasis);
-        height: var(--icon-size-emphasis);
     }
 
     .pin {
@@ -293,7 +287,6 @@
     @media (min-width: 1024px) {
         .navbar {
             --icon-size: 1.5rem;
-            --icon-size-emphasis: 1.75rem;
         }
 
         .tabs {

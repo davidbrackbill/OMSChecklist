@@ -33,6 +33,7 @@
     --shadow-drop-target: 0 8px 25px -5px rgb(0 0 0 / 0.3), 0 8px 10px -6px rgb(0 0 0 / 0.3);
     --shadow-navbar: 0 4px 3px rgb(0 0 0 / 0.07), 0 2px 2px rgb(0 0 0 / 0.06);
 
+    --title-saturation-boost: 20%;
     --accent-min-lightness: 0%;
     --accent-max-lightness: 32%;
     --tint-mix: 8%;
@@ -86,6 +87,7 @@
 
 [data-track] {
     --track-accent: hsl(var(--track-hue) var(--track-saturation) clamp(var(--accent-min-lightness), var(--track-lightness), var(--accent-max-lightness)));
+    --track-title: hsl(var(--track-hue) min(100%, calc(var(--track-saturation) + var(--title-saturation-boost))) clamp(var(--accent-min-lightness), var(--track-lightness), var(--accent-max-lightness)));
     --track-tint: color-mix(in srgb, var(--track-accent) var(--tint-mix), var(--card-surface));
     --track-wash: color-mix(in srgb, var(--track-accent) var(--wash-mix), var(--card-surface));
 }
@@ -102,6 +104,7 @@
     --track-saturation: 0%;
     --track-lightness: 50%;
     --track-accent: var(--text);
+    --track-title: var(--text);
     --track-tint: var(--surface-sunken);
     --track-wash: var(--surface-sunken);
 }
