@@ -20,6 +20,8 @@
     }
 
     .mask {
+        width: var(--mask-icon-size, var(--track-icon-size));
+        height: var(--mask-icon-size, var(--track-icon-size));
         background: currentColor;
         mask-position: center;
         mask-repeat: no-repeat;

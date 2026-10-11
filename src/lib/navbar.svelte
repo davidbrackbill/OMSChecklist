@@ -160,6 +160,7 @@
 <style>
     .navbar {
         --icon-size: 1.25rem;
+        --utility-icon-size: 1rem;
 
         position: relative;
         display: flex;
@@ -201,6 +202,7 @@
 
     .tab-button {
         --track-icon-size: var(--icon-size);
+        --mask-icon-size: var(--utility-icon-size);
 
         position: relative;
         display: flex;
