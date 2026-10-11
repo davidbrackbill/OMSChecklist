@@ -89,15 +89,15 @@
 
     --accent-min-lightness: 66%;
     --accent-max-lightness: 100%;
-    --tint-mix: 12%;
-    --wash-mix: 22%;
+    --tint-override: var(--surface-sunken);
+    --wash-override: var(--surface-hover);
 }
 
 [data-track] {
     --track-accent: hsl(var(--track-hue) var(--track-saturation) clamp(var(--accent-min-lightness), var(--track-lightness), var(--accent-max-lightness)));
     --track-title: hsl(var(--track-hue) min(100%, calc(var(--track-saturation) + var(--title-saturation-boost))) clamp(var(--accent-min-lightness), var(--track-lightness), var(--accent-max-lightness)));
-    --track-tint: color-mix(in srgb, var(--track-accent) var(--tint-mix), var(--card-surface));
-    --track-wash: color-mix(in srgb, var(--track-accent) var(--wash-mix), var(--card-surface));
+    --track-tint: var(--tint-override, color-mix(in srgb, var(--track-accent) var(--tint-mix), var(--card-surface)));
+    --track-wash: var(--wash-override, color-mix(in srgb, var(--track-accent) var(--wash-mix), var(--card-surface)));
 }
 
 [data-track="ml"] { --track-hue: 178; --track-saturation: 50%; --track-lightness: 60%; }
