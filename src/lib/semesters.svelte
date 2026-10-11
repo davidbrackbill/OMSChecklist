@@ -21,6 +21,8 @@
   let semesters = $derived(app.plan.semesters);
   let rows = $derived(rowsOf(app.plan));
 
+  const hasBoundaryAfter = (index) => index < semesters.length - 1;
+
   const rowKey = (row) => row.code ?? `empty-${row.semester}`;
 
   const isRowDragged = (row) =>
@@ -168,6 +170,8 @@
               {#if codes.length > 0}
                 <span class="semester-stat">{stats.difficulty} difficulty</span>
                 <span class="semester-stat">{stats.workload} hrs/week</span>
+              {/if}
+              {#if codes.length > 0 && hasBoundaryAfter(index)}
                 <button
                   class="handle"
                   data-dragging={draggedBoundary === index}
@@ -180,7 +184,7 @@
                   onkeydown={(event) => nudgeBoundary(event, index)}
                 ></button>
               {/if}
-              {#if index < semesters.length - 1}
+              {#if hasBoundaryAfter(index)}
                 <button
                   class="take"
                   aria-label="Add the next course to this semester"
