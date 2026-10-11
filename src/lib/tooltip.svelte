@@ -2,12 +2,13 @@
     let {
         text = "",
         position = "bottom-center",
+        variant = "default",
         multiline = false,
         children,
     } = $props();
 </script>
 
-<div class="tooltip" data-position={position} data-multiline={multiline}>
+<div class="tooltip" data-position={position} data-multiline={multiline} data-variant={variant}>
     {#if multiline}
         {@render children?.()}
         <span class="arrow"></span>
@@ -40,6 +41,11 @@
         opacity: 0;
         pointer-events: none;
         z-index: var(--z-tooltip);
+    }
+
+    .tooltip[data-variant="danger"] {
+        background: var(--danger-surface);
+        color: var(--danger-text);
     }
 
     .tooltip[data-position="bottom-center"] {

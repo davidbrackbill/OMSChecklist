@@ -50,11 +50,17 @@
 
 <header class="navbar">
     <nav class="tabs">
-        <div class="has-tooltip">
+        <div class="clear-group has-tooltip">
             <button class="clear" onclick={clearSpecs} aria-label="Clear tabs">
-                🗑️
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 6h18"></path>
+                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                    <line x1="10" y1="11" x2="10" y2="17"></line>
+                    <line x1="14" y1="11" x2="14" y2="17"></line>
+                </svg>
             </button>
-            <Tooltip text="Clear tabs" />
+            <Tooltip text="Clear tabs" variant="danger" />
         </div>
 
         {#each Object.entries(trackIcons) as [name, image]}
@@ -172,20 +178,24 @@
         gap: var(--spacing-sm);
     }
 
-    .clear {
-        padding: var(--spacing-xs);
-        border-radius: var(--spacing-xs);
-        font-size: var(--text-xs);
-        opacity: 0.7;
-    }
-
-    .clear:hover {
-        background: var(--danger-wash);
-        opacity: 0.9;
+    .clear-group {
+        margin-right: var(--spacing-lg);
     }
 
     .tab:last-child {
         margin-left: var(--spacing-lg);
+    }
+
+    .clear {
+        display: flex;
+        align-items: center;
+        color: var(--text-muted);
+        opacity: 0.7;
+    }
+
+    .clear:hover,
+    .clear:focus-visible {
+        opacity: 1;
     }
 
     .tab-button {
