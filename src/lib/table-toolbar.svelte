@@ -7,7 +7,7 @@
 
   let { searchQuery = $bindable(''), onhide } = $props();
 
-  const SEARCH_PLACEHOLDER = 'Search by course, code, or alias';
+  const SEARCH_PLACEHOLDER = 'Search by course, code, or acronym';
 
   let isConfirmingClear = $state(false);
 
