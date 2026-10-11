@@ -336,6 +336,8 @@
         min-height: 0;
         padding: 0 var(--spacing-md);
         overflow-y: auto;
+        scrollbar-color: var(--scrollbar-thumb) transparent;
+        scrollbar-width: thin;
     }
 
     table {
