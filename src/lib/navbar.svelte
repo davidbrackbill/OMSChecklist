@@ -6,7 +6,8 @@
         pinSection,
         clearSpecs,
     } from "./state.js";
-    import { trackIcons } from "./icon.js";
+    import { trackIcons, isMaskIcon } from "./icon.js";
+    import TrackIcon from "./track-icon.svelte";
     import { theme, toggleTheme, THEMES } from "./theme.js";
     import { dataUpdatedAt } from "./data.js";
     import Tooltip from "./tooltip.svelte";
@@ -43,7 +44,7 @@
 <svelte:window onclick={closeLinksOnOutsideClick} />
 
 <svelte:head>
-    {#each Object.values(trackIcons) as image}
+    {#each Object.values(trackIcons).filter((image) => !isMaskIcon(image)) as image}
         <link rel="preload" href={image} as="image" type="image/webp" />
     {/each}
 </svelte:head>
@@ -63,7 +64,7 @@
             <Tooltip text="Clear tabs" variant="danger" />
         </div>
 
-        {#each Object.entries(trackIcons) as [name, image]}
+        {#each Object.keys(trackIcons) as name}
             <div class="tab has-tooltip">
                 <button
                     class="tab-button"
@@ -74,7 +75,7 @@
                     onclick={() => toggleSection(name)}
                     ondblclick={() => togglePin(name)}
                 >
-                    <img src={image} alt="" />
+                    <TrackIcon {name} />
                     {#if $pinnedSections.has(name)}
                         <span class="pin">📌</span>
                     {/if}
@@ -199,6 +200,8 @@
     }
 
     .tab-button {
+        --track-icon-size: var(--icon-size);
+
         position: relative;
         display: flex;
         align-items: center;
@@ -209,12 +212,6 @@
     .tab-button:focus-visible,
     .tab-button[data-active="true"] {
         opacity: 1;
-    }
-
-    .tab-button img {
-        width: var(--icon-size);
-        height: var(--icon-size);
-        object-fit: contain;
     }
 
     .pin {

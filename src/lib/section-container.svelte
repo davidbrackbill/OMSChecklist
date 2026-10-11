@@ -1,6 +1,7 @@
 <script>
     import { toggleSection, pinSection, pinnedSections } from "./state.js";
-    import { trackIcons, trackUrls, trackSlugs } from "./icon.js";
+    import { trackUrls, trackSlugs } from "./icon.js";
+    import TrackIcon from "./track-icon.svelte";
 
     let { name, children } = $props();
 
@@ -18,7 +19,7 @@
             ondblclick={() => pinSection(name)}
         >
             <span class="icon">
-                <img src={trackIcons[name]} alt="" />
+                <TrackIcon {name} />
                 {#if $pinnedSections.has(name)}
                     <span class="pin">📌</span>
                 {/if}
@@ -84,14 +85,10 @@
     }
 
     .icon {
+        --track-icon-size: 1.5rem;
+
         position: relative;
         margin-right: var(--spacing-xs);
-    }
-
-    .icon img {
-        width: 1.5rem;
-        height: 1.5rem;
-        object-fit: contain;
     }
 
     .pin {

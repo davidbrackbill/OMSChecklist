@@ -15,8 +15,12 @@ export const trackIcons = {
     "Computing Systems": "/computing-systems.webp",
     "Human Computer Interaction": "/hci.webp",
     "Artificial Intelligence": "/artificial-intelligence.webp",
-    "Semesters": "/favicon.webp",
+    "Semesters": "/calendar.svg",
 };
+
+const MASK_ICON_EXTENSION = ".svg";
+
+export const isMaskIcon = (source) => source.endsWith(MASK_ICON_EXTENSION);
 
 export const trackUrls = {
     "Machine Learning": "https://omscs.gatech.edu/specialization-machine-learning",
