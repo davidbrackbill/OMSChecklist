@@ -1,16 +1,12 @@
 import { readFileSync, writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 
+import { pruneSpecs, specCourseCodes } from '../src/lib/prune-specs.js';
 import { getHub, getCentral, parseHub, parseCentral, mergeCourses, consolidateDuplicates } from '../src/lib/fetch.js';
 
 const COURSES_FILE = fileURLToPath(new URL('../src/lib/courses.generated.json', import.meta.url));
 const META_FILE = fileURLToPath(new URL('../src/lib/data-meta.json', import.meta.url));
-const SPECS_FILE = fileURLToPath(new URL('../src/lib/data.js', import.meta.url));
-const SPECS_DECLARATION = 'export const specs';
-
-const COURSE_CODE = '[A-Z]{2,5}-\\d{4}[A-Z0-9-]*';
-const QUOTED_COURSE_CODE_PATTERN = new RegExp(`"(${COURSE_CODE})"`, 'g');
-const SPEC_ENTRY_LINE_PATTERN = new RegExp(`^\\s*"(${COURSE_CODE})",?\\s*$`);
+const SPECS_FILE = fileURLToPath(new URL('../src/lib/specs.json', import.meta.url));
 
 const NON_CREDIT_HOURS = 0;
 const MIN_RETAINED_COURSE_RATIO = 0.8;
@@ -36,29 +32,12 @@ const sortedByKey = (object) =>
 const onlyCourseFields = (course) =>
   Object.fromEntries(COURSE_FIELDS.map(field => [field, course[field] ?? null]));
 
-const specsSection = (fileText) => fileText.slice(fileText.indexOf(SPECS_DECLARATION));
-
-const readSpecCourseCodes = () => {
-  const matches = specsSection(readFileSync(SPECS_FILE, 'utf8')).matchAll(QUOTED_COURSE_CODE_PATTERN);
-  return new Set([...matches].map(match => match[1]));
-};
+const readSpecs = () => JSON.parse(readFileSync(SPECS_FILE, 'utf8'));
 
 const removeSpecEntriesNotIn = (offeredCodes) => {
-  const fileText = readFileSync(SPECS_FILE, 'utf8');
-  const specsStart = fileText.indexOf(SPECS_DECLARATION);
-  const removedCodes = new Set();
-
-  const keptLines = fileText.slice(specsStart).split('\n').filter(line => {
-    const code = line.match(SPEC_ENTRY_LINE_PATTERN)?.[1];
-    const isRemoved = code && !offeredCodes.has(code);
-    if (isRemoved) removedCodes.add(code);
-    return !isRemoved;
-  });
-
-  if (removedCodes.size)
-    writeFileSync(SPECS_FILE, fileText.slice(0, specsStart) + keptLines.join('\n'));
-
-  return [...removedCodes].sort();
+  const { specs, removedCodes } = pruneSpecs(readSpecs(), offeredCodes);
+  if (removedCodes.length) writeFileSync(SPECS_FILE, JSON.stringify(specs, null, JSON_INDENT) + '\n');
+  return removedCodes;
 };
 
 const todayIsoDate = () => new Date().toISOString().slice(0, ISO_DATE_LENGTH);
@@ -83,7 +62,7 @@ function assertNotSuspiciouslySmaller(newCount, previousCount) {
 
 async function main() {
   const previousIds = new Set(Object.keys(readCoursesOrEmpty()));
-  const specCodes = readSpecCourseCodes();
+  const specCodes = specCourseCodes(readSpecs());
 
   const mergedCourses = await fetchMergedCourses();
   const untakeable = mergedCourses.filter(isUntakeable);

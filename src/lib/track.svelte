@@ -12,7 +12,7 @@
 </script>
 
 <SectionContainer name={track}>
-    {#each Object.values(requirements) as { category: req, count, tooltip }, i}
+    {#each Object.entries(requirements) as [req, { count, tooltip }], i}
         <Req {track} {req} {count} {tooltip} listed={bucketCourses[i]} />
     {/each}
 </SectionContainer>
