@@ -1,7 +1,6 @@
 import { courses, specs } from "./data.js";
 import { assignToBuckets } from "./buckets.js";
 import { averageOf, sumOf } from "./stats.js";
-import { getFromStorage, STORAGE_KEYS } from "./storage.js";
 
 const TENTHS = 10;
 const JSON_INDENT = 2;
@@ -23,15 +22,14 @@ function specializationPlan(requirements, selectedCourses) {
     );
 }
 
-function semesterPlan() {
-    const pinnedSemesters = getFromStorage(STORAGE_KEYS.pinnedSemesters, {});
+export function semesterPlan(plan) {
     return Object.fromEntries(
-        Object.entries(pinnedSemesters)
-            .filter(([, codes]) => codes.length > 0)
-            .map(([semesterIndex, codes]) => {
-                const semesterCourses = codes.map((code) => courses[code]).filter(Boolean);
+        plan.semesters
+            .filter((codes) => codes.length > 0)
+            .map((codes, index) => {
+                const semesterCourses = codes.map((code) => courses[code]);
                 return [
-                    `Semester ${parseInt(semesterIndex) + 1}`,
+                    `Semester ${index + 1}`,
                     {
                         courses: semesterCourses.map((course) => course.name),
                         courseCount: semesterCourses.length,
@@ -43,10 +41,10 @@ function semesterPlan() {
     );
 }
 
-export function exportPlan(track, activeCourses) {
+export function exportPlan(track, activeCourses, plan) {
     const plans = specs[track] ? { [track]: specializationPlan(specs[track], activeCourses) } : {};
 
-    const json = JSON.stringify({ ...plans, semesterPlan: semesterPlan() }, null, JSON_INDENT);
+    const json = JSON.stringify({ ...plans, semesterPlan: semesterPlan(plan) }, null, JSON_INDENT);
     const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
     window.open(url, "_blank");
     setTimeout(() => URL.revokeObjectURL(url), OBJECT_URL_REVOKE_DELAY_MS);

@@ -3,40 +3,25 @@
     import TrackIcon from "./track-icon.svelte";
 
     let { name, children } = $props();
+
+    let url = $derived(trackUrls[name]);
 </script>
 
 <section class="section" data-track={trackSlugs[name]}>
     <h2 class="heading">
         <span class="title">
-            <span class="icon">
+            <svelte:element
+                this={url ? "a" : "span"}
+                class="icon"
+                href={url}
+                target={url ? "_blank" : undefined}
+                rel={url ? "noopener noreferrer" : undefined}
+                aria-label={url ? `Open the ${name} specialization page` : undefined}
+            >
                 <TrackIcon {name} />
-            </span>
+            </svelte:element>
             {name}
         </span>
-        {#if trackUrls[name]}
-            <a
-                class="link"
-                href={trackUrls[name]}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open the {name} specialization page"
-            >
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                >
-                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-                </svg>
-            </a>
-        {/if}
     </h2>
     <div class="content">
         {@render children?.()}
@@ -70,18 +55,13 @@
     .icon {
         --track-icon-size: 1.5rem;
 
+        display: flex;
         margin-right: var(--spacing-xs);
     }
 
-    .link {
-        display: flex;
-        color: var(--text-muted);
-        opacity: 0.6;
-    }
-
-    .link:hover,
-    .link:focus-visible {
-        opacity: 1;
+    a.icon:hover,
+    a.icon:focus-visible {
+        opacity: 0.7;
     }
 
     .content {

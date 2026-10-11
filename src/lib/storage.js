@@ -3,13 +3,17 @@ export const STORAGE_KEYS = {
 	activeTrack: 'activeTrack',
 	semestersView: 'semestersView',
 	activeReq: 'activeReq',
-	pinnedSemesters: 'pinnedSemesters',
+	plan: 'plan',
 	tableSort: 'tableSort',
 	leftPanelWidth: 'leftPanelWidth',
 	theme: 'theme',
 };
 
-export const LEGACY_STORAGE_KEYS = ['activeSections', 'pinnedSections'];
+export const LEGACY_STORAGE_KEYS = {
+	activeSections: 'activeSections',
+	pinnedSections: 'pinnedSections',
+	pinnedSemesters: 'pinnedSemesters',
+};
 
 export function getFromStorage(key, defaultValue = null) {
 	try {

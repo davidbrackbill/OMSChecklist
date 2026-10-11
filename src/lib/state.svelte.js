@@ -1,5 +1,6 @@
 import { specs, course_codes } from './data.js';
 import { getFromStorage, setToStorage, removeFromStorage, STORAGE_KEYS, LEGACY_STORAGE_KEYS } from './storage.js';
+import { moveBoundary, moveCourseToRow, moveSemesterTo, planFromLegacySemesters, syncPlan, takeNextCourse, validPlan, withoutEmptySemesters } from './plan.js';
 
 const knownTracks = new Set(Object.keys(specs));
 
@@ -20,14 +21,24 @@ const storedCourses = () => {
 	return new Set(Array.isArray(stored) ? stored.filter(code => course_codes.has(code)) : []);
 };
 
+const storedPlan = () => {
+	const stored = getFromStorage(STORAGE_KEYS.plan);
+	return stored ? validPlan(stored) : planFromLegacySemesters(getFromStorage(LEGACY_STORAGE_KEYS.pinnedSemesters));
+};
+
 class AppState {
 	activeTrack = $state(storedTrack());
 	isSemestersView = $state(getFromStorage(STORAGE_KEYS.semestersView) === true);
 	activeReq = $state(storedRequirement());
 	activeCourses = $state(storedCourses());
+	plan = $state(syncPlan(storedPlan(), this.activeCourses));
 
 	get activeRows() {
 		return requirementRows(this.activeReq) ?? course_codes;
+	}
+
+	constructor() {
+		this.#setPlan(this.plan);
 	}
 
 	selectTrack(track) {
@@ -51,7 +62,6 @@ class AppState {
 
 	clearCourses() {
 		this.#setCourses(new Set());
-		removeFromStorage(STORAGE_KEYS.pinnedSemesters);
 	}
 
 	toggleRows(track, req) {
@@ -63,9 +73,35 @@ class AppState {
 		this.#setReq({});
 	}
 
+	moveCourseToRow(code, row) {
+		this.#setPlan(moveCourseToRow(this.plan, code, row));
+	}
+
+	moveSemester(from, to) {
+		this.#setPlan(moveSemesterTo(this.plan, from, to));
+	}
+
+	moveSemesterBoundary(index, endIndex) {
+		this.#setPlan(moveBoundary(this.plan, index, endIndex));
+	}
+
+	takeNextCourse(index) {
+		this.#setPlan(takeNextCourse(this.plan, index));
+	}
+
+	dropEmptySemesters() {
+		this.#setPlan(withoutEmptySemesters(this.plan));
+	}
+
 	#setCourses(courses) {
 		this.activeCourses = courses;
 		setToStorage(STORAGE_KEYS.activeCourses, [...courses]);
+		this.#setPlan(syncPlan(this.plan, courses));
+	}
+
+	#setPlan(plan) {
+		this.plan = plan;
+		setToStorage(STORAGE_KEYS.plan, plan);
 	}
 
 	#setReq(request) {
@@ -74,6 +110,6 @@ class AppState {
 	}
 }
 
-LEGACY_STORAGE_KEYS.forEach(removeFromStorage);
-
 export const app = new AppState();
+
+Object.values(LEGACY_STORAGE_KEYS).forEach(removeFromStorage);
