@@ -1,3 +1,5 @@
+export const SEMESTERS_VIEW = "Semesters";
+
 export const trackSlugs = {
     "Machine Learning": "ml",
     "Computer Graphics": "graphics",
@@ -5,7 +7,7 @@ export const trackSlugs = {
     "Computing Systems": "systems",
     "Human Computer Interaction": "hci",
     "Artificial Intelligence": "ai",
-    "Semesters": "semesters",
+    [SEMESTERS_VIEW]: "semesters",
 };
 
 export const trackIcons = {
@@ -15,7 +17,7 @@ export const trackIcons = {
     "Computing Systems": "/computing-systems.webp",
     "Human Computer Interaction": "/hci.webp",
     "Artificial Intelligence": "/artificial-intelligence.webp",
-    "Semesters": "/calendar.svg",
+    [SEMESTERS_VIEW]: "/calendar.svg",
 };
 
 const MASK_ICON_EXTENSION = ".svg";

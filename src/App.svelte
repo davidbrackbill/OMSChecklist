@@ -1,7 +1,7 @@
 <script>
     import {
-        activeSections,
-        pinnedSections,
+        activeTrack,
+        isSemestersView,
         getFromStorage,
         setToStorage,
         STORAGE_KEYS,
@@ -15,15 +15,10 @@
     const DEFAULT_LEFT_PANEL_PERCENT = 45;
     const MIN_LEFT_PANEL_PERCENT = 20;
     const MAX_LEFT_PANEL_PERCENT = 80;
-    const SEMESTERS_SECTION = "Semesters";
 
     let leftPanelWidth = $state(
         getFromStorage(STORAGE_KEYS.leftPanelWidth, DEFAULT_LEFT_PANEL_PERCENT),
     );
-
-    let pinned = $derived($pinnedSections.intersection($activeSections));
-    let nonPinned = $derived($activeSections.difference($pinnedSections));
-    let visibleSections = $derived([...pinned, ...nonPinned]);
 
     const panelResizer = createPanelResizer({
         onResize: (newWidth) => {
@@ -40,23 +35,16 @@
 
     <main class="layout" style="--left-panel: {leftPanelWidth}%">
         <section class="courses">
-            {#if visibleSections.length === 0}
+            {#if $isSemestersView}
+                <Semesters />
+            {:else if $activeTrack}
+                <Track track={$activeTrack} />
+            {:else}
                 <div class="welcome">
                     <h1>Welcome to OMSCS Checklist</h1>
                     <p>Choose a track in the menu above to get started.</p>
-                    <ul>
-                        <li>Double click to pin a track</li>
-                        <li>Pinned tracks stay visible and appear first</li>
-                    </ul>
+                    <p>Click courses in the table to check them off.</p>
                 </div>
-            {:else}
-                {#each visibleSections as name (name)}
-                    {#if name === SEMESTERS_SECTION}
-                        <Semesters />
-                    {:else}
-                        <Track track={name} />
-                    {/if}
-                {/each}
             {/if}
         </section>
 
@@ -127,18 +115,6 @@
 
     .welcome p {
         margin: 0 0 var(--spacing-sm);
-    }
-
-    .welcome ul {
-        display: inline-block;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-        text-align: left;
-    }
-
-    .welcome li::before {
-        content: "• ";
     }
 
     @media (min-width: 1024px) {

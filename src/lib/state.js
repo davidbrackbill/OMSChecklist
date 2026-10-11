@@ -1,19 +1,20 @@
 import { writable, get } from 'svelte/store';
 import { specs, course_codes } from "./data.js";
 
-const SEMESTERS_SECTION = 'Semesters';
-const knownSections = new Set([...Object.keys(specs), SEMESTERS_SECTION]);
+const knownTracks = new Set(Object.keys(specs));
 
 export const STORAGE_KEYS = {
 	activeCourses: 'activeCourses',
-	activeSections: 'activeSections',
-	pinnedSections: 'pinnedSections',
+	activeTrack: 'activeTrack',
+	semestersView: 'semestersView',
 	activeReq: 'activeReq',
 	pinnedSemesters: 'pinnedSemesters',
 	tableSort: 'tableSort',
 	leftPanelWidth: 'leftPanelWidth',
 	theme: 'theme',
 };
+
+const LEGACY_STORAGE_KEYS = ['activeSections', 'pinnedSections'];
 
 export function getFromStorage(key, defaultValue = null) {
 	try {
@@ -50,8 +51,14 @@ function persistedSet(key, isValid) {
 }
 
 export const activeCourses = persistedSet(STORAGE_KEYS.activeCourses, code => course_codes.has(code));
-export const activeSections = persistedSet(STORAGE_KEYS.activeSections, name => knownSections.has(name));
-export const pinnedSections = persistedSet(STORAGE_KEYS.pinnedSections, name => knownSections.has(name));
+LEGACY_STORAGE_KEYS.forEach(removeFromStorage);
+
+const storedTrack = getFromStorage(STORAGE_KEYS.activeTrack);
+export const activeTrack = writable(knownTracks.has(storedTrack) ? storedTrack : null);
+activeTrack.subscribe(track => setToStorage(STORAGE_KEYS.activeTrack, track));
+
+export const isSemestersView = writable(getFromStorage(STORAGE_KEYS.semestersView) === true);
+isSemestersView.subscribe(isShown => setToStorage(STORAGE_KEYS.semestersView, isShown));
 
 export const activeRows = writable(course_codes);
 
@@ -78,43 +85,19 @@ export function toggleCourse(course) {
 	});
 }
 
-export function toggleSection(section) {
-	activeSections.update(sections => {
-		const next = new Set(get(pinnedSections));
-		if (!sections.has(section)) next.add(section);
-		return next;
-	});
+export function selectTrack(track) {
+	if (get(activeReq).track !== track) activeReq.set({});
+	activeTrack.set(track);
+	isSemestersView.set(false);
 }
 
-export function pinSection(section) {
-	const wasPinned = get(pinnedSections).has(section);
-
-	pinnedSections.update(pinned => {
-		const next = new Set(pinned);
-		wasPinned ? next.delete(section) : next.add(section);
-		return next;
-	});
-
-	activeSections.update(active => {
-		const pinned = get(pinnedSections);
-		const next = new Set(pinned);
-		const nonPinnedActive = Array.from(active).filter(name => !pinned.has(name));
-		const keepsNonPinnedActive = nonPinnedActive.length > 0
-			&& (wasPinned || !nonPinnedActive.includes(section));
-		if (keepsNonPinnedActive) next.add(nonPinnedActive[0]);
-		return next;
-	});
+export function toggleSemestersView() {
+	isSemestersView.update(isShown => !isShown);
 }
 
 export function clearCourses() {
 	activeCourses.set(new Set());
 	removeFromStorage(STORAGE_KEYS.pinnedSemesters);
-}
-
-export function clearSpecs() {
-	activeSections.set(new Set());
-	pinnedSections.set(new Set());
-	activeReq.set({});
 }
 
 export function toggleRows(track, req) {

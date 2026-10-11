@@ -1,12 +1,11 @@
 <script>
     import {
-        activeSections,
-        toggleSection,
-        pinnedSections,
-        pinSection,
-        clearSpecs,
+        activeTrack,
+        isSemestersView,
+        selectTrack,
+        toggleSemestersView,
     } from "./state.js";
-    import { trackIcons, isMaskIcon } from "./icon.js";
+    import { trackIcons, isMaskIcon, SEMESTERS_VIEW } from "./icon.js";
     import TrackIcon from "./track-icon.svelte";
     import { theme, toggleTheme, THEMES } from "./theme.js";
     import { dataUpdatedAt } from "./data.js";
@@ -34,11 +33,7 @@
         if (!event.target.closest(".links")) linksOpen = false;
     }
 
-    function togglePin(name) {
-        const wasPinned = $pinnedSections.has(name);
-        pinSection(name);
-        if (wasPinned) toggleSection(name);
-    }
+    const trackNames = Object.keys(trackIcons).filter((name) => name !== SEMESTERS_VIEW);
 </script>
 
 <svelte:window onclick={closeLinksOnOutsideClick} />
@@ -51,38 +46,35 @@
 
 <header class="navbar">
     <nav class="tabs">
-        <div class="clear-group has-tooltip">
-            <button class="clear" onclick={clearSpecs} aria-label="Clear tabs">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 6h18"></path>
-                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                    <line x1="10" y1="11" x2="10" y2="17"></line>
-                    <line x1="14" y1="11" x2="14" y2="17"></line>
-                </svg>
-            </button>
-            <Tooltip text="Clear tabs" variant="danger" />
-        </div>
-
-        {#each Object.keys(trackIcons) as name}
-            <div class="tab has-tooltip">
+        {#each trackNames as name}
+            <div class="has-tooltip">
                 <button
                     class="tab-button"
                     data-spec={name}
-                    data-active={$activeSections.has(name)}
+                    data-active={!$isSemestersView && $activeTrack === name}
                     aria-label={name}
-                    aria-pressed={$activeSections.has(name)}
-                    onclick={() => toggleSection(name)}
-                    ondblclick={() => togglePin(name)}
+                    aria-pressed={!$isSemestersView && $activeTrack === name}
+                    onclick={() => selectTrack(name)}
                 >
                     <TrackIcon {name} />
-                    {#if $pinnedSections.has(name)}
-                        <span class="pin">📌</span>
-                    {/if}
                 </button>
                 <Tooltip text={name} />
             </div>
         {/each}
+
+        <div class="semesters-toggle has-tooltip">
+            <button
+                class="tab-button"
+                data-spec={SEMESTERS_VIEW}
+                data-active={$isSemestersView}
+                aria-label="Semesters"
+                aria-pressed={$isSemestersView}
+                onclick={toggleSemestersView}
+            >
+                <TrackIcon name={SEMESTERS_VIEW} />
+            </button>
+            <Tooltip text="Semesters" />
+        </div>
     </nav>
 
     <div class="controls">
@@ -180,24 +172,8 @@
         gap: var(--spacing-sm);
     }
 
-    .clear-group {
-        margin-right: var(--spacing-lg);
-    }
-
-    .tab:last-child {
+    .semesters-toggle {
         margin-left: var(--spacing-lg);
-    }
-
-    .clear {
-        display: flex;
-        align-items: center;
-        color: var(--text-muted);
-        opacity: 0.7;
-    }
-
-    .clear:hover,
-    .clear:focus-visible {
-        opacity: 1;
     }
 
     .tab-button {
@@ -210,17 +186,21 @@
         opacity: 0.7;
     }
 
+    .tab-button[data-active="true"]::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        bottom: calc(-1 * var(--spacing-xs));
+        left: 0;
+        height: 2px;
+        border-radius: 1px;
+        background: var(--text);
+    }
+
     .tab-button:hover,
     .tab-button:focus-visible,
     .tab-button[data-active="true"] {
         opacity: 1;
-    }
-
-    .pin {
-        position: absolute;
-        top: calc(-1 * var(--spacing-xs));
-        right: calc(-1 * var(--spacing-xs));
-        font-size: var(--text-xs);
     }
 
     .controls {

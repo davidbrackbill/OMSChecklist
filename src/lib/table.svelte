@@ -8,11 +8,12 @@
         getFromStorage,
         setToStorage,
         activeReq,
-        activeSections,
+        activeTrack,
+        isSemestersView,
         clearCourses,
         STORAGE_KEYS,
     } from "./state.js";
-    import { trackSlugs } from "./icon.js";
+    import { trackSlugs, SEMESTERS_VIEW } from "./icon.js";
     import { reviewUrl } from "./urls.js";
     import { exportPlan } from "./export.js";
     import { COLUMNS, REVIEWS_COLUMN_KEY, DEFAULT_SORT, isColumnKey } from "./columns.js";
@@ -33,7 +34,22 @@
     let sortColumn = $state(initialSort.column);
     let sortDirection = $state(initialSort.direction);
 
-    let activeSlug = $derived(trackSlugs[$activeReq.track] ?? trackSlugs.Semesters);
+    let isConfirmingClear = $state(false);
+
+    let activeSlug = $derived(
+        trackSlugs[$activeReq.track]
+            ?? trackSlugs[$isSemestersView ? SEMESTERS_VIEW : $activeTrack]
+            ?? trackSlugs[SEMESTERS_VIEW],
+    );
+
+    function confirmClear() {
+        clearCourses();
+        isConfirmingClear = false;
+    }
+
+    function cancelClearOnEscape(event) {
+        if (event.key === "Escape") isConfirmingClear = false;
+    }
 
     const matchesQuery = (course, query) =>
         [course.name, course.id, ...(course.aliases ?? [])].some((text) =>
@@ -74,6 +90,8 @@
     const clearFilter = () => activeReq.set({});
 </script>
 
+<svelte:window onkeydown={cancelClearOnEscape} />
+
 <div class="table-view" data-track={activeSlug}>
     {#if isTableShown}
         <div class="toolbar">
@@ -92,22 +110,35 @@
                 <button class="chip hide-table" onclick={() => (isTableShown = false)} title="Hide table">
                     Hide Table ↓
                 </button>
-                <div class="has-tooltip">
-                    <button class="chip icon-chip danger" onclick={clearCourses} aria-label="Clear courses">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M3 6h18"></path>
-                            <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                            <line x1="10" y1="11" x2="10" y2="17"></line>
-                            <line x1="14" y1="11" x2="14" y2="17"></line>
-                        </svg>
-                    </button>
-                    <Tooltip text="Clear courses" variant="danger" position="bottom-right" />
-                </div>
+                {#if isConfirmingClear}
+                    <div class="confirm" role="alertdialog" aria-label="Confirm clearing courses">
+                        <span class="confirm-text">Clear {$activeCourses.size} {$activeCourses.size === 1 ? "course" : "courses"}?</span>
+                        <button class="chip confirm-yes" onclick={confirmClear}>Clear</button>
+                        <button class="chip" onclick={() => (isConfirmingClear = false)}>Cancel</button>
+                    </div>
+                {:else}
+                    <div class="has-tooltip">
+                        <button
+                            class="chip icon-chip danger"
+                            onclick={() => (isConfirmingClear = true)}
+                            disabled={$activeCourses.size === 0}
+                            aria-label="Clear courses"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 6h18"></path>
+                                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                                <line x1="10" y1="11" x2="10" y2="17"></line>
+                                <line x1="14" y1="11" x2="14" y2="17"></line>
+                            </svg>
+                        </button>
+                        <Tooltip text="Clear courses" variant="danger" position="bottom-right" />
+                    </div>
+                {/if}
                 <div class="export has-tooltip">
                     <button
                         class="chip icon-chip"
-                        onclick={() => exportPlan($activeSections, $activeCourses)}
+                        onclick={() => exportPlan($activeTrack, $activeCourses)}
                         aria-label="Export currently shown tabs as JSON"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -246,8 +277,37 @@
         color: var(--text);
     }
 
-    .icon-chip.danger:hover {
+    .icon-chip.danger:hover:not(:disabled) {
         background: var(--danger-wash);
+    }
+
+    .icon-chip:disabled {
+        opacity: 0.4;
+        cursor: default;
+    }
+
+    .confirm {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-xs);
+    }
+
+    .confirm-text {
+        margin-right: var(--spacing-xs);
+        font-size: var(--text-xs);
+        color: var(--text-muted);
+        white-space: nowrap;
+    }
+
+    .chip.confirm-yes {
+        border-color: var(--danger-surface);
+        background: var(--danger-surface);
+        color: var(--danger-text);
+    }
+
+    .chip.confirm-yes:hover {
+        background: var(--danger-surface);
+        filter: brightness(1.1);
     }
 
     .chip.filter {

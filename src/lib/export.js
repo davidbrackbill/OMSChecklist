@@ -3,7 +3,6 @@ import { assignToBuckets } from "./buckets.js";
 import { averageOf, sumOf } from "./stats.js";
 import { getFromStorage, STORAGE_KEYS } from "./state.js";
 
-const SEMESTERS_SECTION = "Semesters";
 const TENTHS = 10;
 const JSON_INDENT = 2;
 const OBJECT_URL_REVOKE_DELAY_MS = 1000;
@@ -44,12 +43,8 @@ function semesterPlan() {
     );
 }
 
-export function exportPlan(activeSections, activeCourses) {
-    const plans = Object.fromEntries(
-        [...activeSections]
-            .filter((name) => name !== SEMESTERS_SECTION && specs[name])
-            .map((name) => [name, specializationPlan(specs[name], activeCourses)]),
-    );
+export function exportPlan(track, activeCourses) {
+    const plans = specs[track] ? { [track]: specializationPlan(specs[track], activeCourses) } : {};
 
     const json = JSON.stringify({ ...plans, semesterPlan: semesterPlan() }, null, JSON_INDENT);
     const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));

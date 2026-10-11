@@ -1,31 +1,18 @@
 <script>
-    import { toggleSection, pinSection, pinnedSections } from "./state.js";
     import { trackUrls, trackSlugs } from "./icon.js";
     import TrackIcon from "./track-icon.svelte";
 
     let { name, children } = $props();
-
-    function handleTitleClick(event) {
-        if (event.ctrlKey || event.metaKey) pinSection(name);
-        else toggleSection(name);
-    }
 </script>
 
 <section class="section" data-track={trackSlugs[name]}>
     <h2 class="heading">
-        <button
-            class="title"
-            onclick={handleTitleClick}
-            ondblclick={() => pinSection(name)}
-        >
+        <span class="title">
             <span class="icon">
                 <TrackIcon {name} />
-                {#if $pinnedSections.has(name)}
-                    <span class="pin">📌</span>
-                {/if}
             </span>
             {name}
-        </button>
+        </span>
         {#if trackUrls[name]}
             <a
                 class="link"
@@ -80,36 +67,20 @@
         color: var(--track-title);
     }
 
-    .title:hover {
-        opacity: 0.8;
-    }
-
     .icon {
         --track-icon-size: 1.5rem;
 
-        position: relative;
         margin-right: var(--spacing-xs);
-    }
-
-    .pin {
-        position: absolute;
-        top: calc(-1 * var(--spacing-xs));
-        right: calc(-1 * var(--spacing-xs));
-        font-size: var(--text-xs);
     }
 
     .link {
         display: flex;
         color: var(--text-muted);
-        opacity: 0;
-    }
-
-    .heading:hover .link,
-    .link:focus-visible {
         opacity: 0.6;
     }
 
-    .link:hover {
+    .link:hover,
+    .link:focus-visible {
         opacity: 1;
     }
 
