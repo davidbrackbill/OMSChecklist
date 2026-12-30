@@ -2,6 +2,7 @@
   "buildCommand": null,
   "outputDirectory": "legacy",
   "redirects": [
+    { "source": "/", "destination": "https://omscheck.davidbrackbill.com/", "permanent": false },
     {
       "source": "/:path*",
       "destination": "https://omscheck.davidbrackbill.com/:path*",
