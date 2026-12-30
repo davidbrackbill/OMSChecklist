@@ -5,3 +5,4 @@ tests/output
 src/lib/*.json
 pnpm-lock.yaml
 tests/fixtures
+.wrangler

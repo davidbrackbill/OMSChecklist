@@ -1,4 +1,11 @@
 {
-  "buildCommand": "pnpm build",
-  "outputDirectory": "build"
+  "buildCommand": null,
+  "outputDirectory": "legacy",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "destination": "https://omscheck.davidbrackbill.com/:path*",
+      "permanent": false
+    }
+  ]
 }

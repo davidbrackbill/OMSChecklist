@@ -2,7 +2,7 @@
 
 ![preview](./assets/preview.png)
 
-➡️ Try it out on https://omschecklist.vercel.app/
+➡️ Try it out on https://omscheck.davidbrackbill.com/
 
 ## About
 
